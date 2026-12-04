@@ -21,6 +21,7 @@ const projects = await getFeaturedProjects();
         <div class="aura-layer aura-a"></div>
         <div class="aura-layer aura-b"></div>
         <div class="aura-layer aura-c"></div>
+        <div class="aura-layer aura-d"></div>
       </div>
     </div>
 
@@ -68,7 +69,12 @@ const projects = await getFeaturedProjects();
 
     if (!hero || !firstCard) return;
 
-    const desktop = window.matchMedia("(min-width: 701px)");
+    function layoutWeight() {
+      const t = Math.max(0, Math.min(
+        1, (window.innerWidth - 600) / 200
+      ));
+      return t * t * (3 - 2 * t);
+    }
 
     const original = {
       top: hero.style.paddingTop,
@@ -79,7 +85,7 @@ const projects = await getFeaturedProjects();
       hero.style.paddingTop = original.top;
       hero.style.paddingBottom = original.bottom;
 
-      if (!desktop.matches) return;
+      const weight = layoutWeight();
 
       const styles = getComputedStyle(hero);
       const top = parseFloat(styles.paddingTop) || 0;
@@ -90,7 +96,7 @@ const projects = await getFeaturedProjects();
       const cardTop =
         firstCard.getBoundingClientRect().top + window.scrollY;
 
-      const extra = Math.max(0, viewport + 12 - cardTop);
+      const extra = Math.max(0, viewport + 12 - cardTop) * weight;
 
       hero.style.paddingTop = `${top + extra / 2}px`;
       hero.style.paddingBottom = `${bottom + extra / 2}px`;
@@ -271,7 +277,7 @@ const projects = await getFeaturedProjects();
     overflow-y: visible;
     z-index: -1;
 
-    --aura-strength: 0.22;
+    --aura-strength: 0.25;
     --artleft: 43%;
   }
 
@@ -289,46 +295,66 @@ const projects = await getFeaturedProjects();
     pointer-events: none;
   }
 
+
+  /* LIGHT-SPACE-PORTAL */
+
   .aura-a {
-    width: 105%;
-    height: 86%;
-    left: 26%;
-    top: 5%;
+    width: 91%;
+    height: 92%;
+    left: 25%;
+    top: 3%;
 
     background: radial-gradient(
       ellipse,
-      #292F54 0%,
-      #3A477C 22%,
-      #797CBB 34%,
-      #CC7E99 48%,
-      #E7B08D 59%,
-      #E6D9D3 68%,
-      transparent 74%
+      #6874a3 5%,
+      #849ab9 35%,
+      #b7c1cf 50%,
+      transparent 72%
     );
 
-    filter: blur(clamp(11px, 1.6vw, 24px));
-    transform: rotate(-20deg);
+    filter: blur(14px);
   }
 
   .aura-b {
-    width: 43%;
-    height: 23%;
-    left: 67%;
-    top: 29%;
-    background: #F0D6B8;
-    border-radius: 50%;
-    filter: blur(clamp(18px, 2.6vw, 38px));
-    opacity: 0.55;
+    width: 49%;
+    height: 62%;
+    left: 61%;
+    top: 18%;
+
+    background: linear-gradient(
+      160deg,
+      #183d72,
+      #4d70a1 43%,
+      #bb839b 72%,
+      #dcba9d
+    );
+
+    border-radius: 49% 49% 3% 3%;
+    box-shadow: 0 0 32px #7c8db4;
+    filter: blur(3px);
   }
 
   .aura-c {
-    width: 44%;
-    height: 14%;
-    left: 29%;
-    top: 60%;
-    background: #7AA4B4;
+    width: 31%;
+    height: 17%;
+    left: 70%;
+    top: 27%;
+
+    background: #f6ddc6;
     border-radius: 50%;
-    filter: blur(clamp(25px, 3.6vw, 52px));
+    filter: blur(9px);
+    box-shadow: 0 0 18px #f3d9bc;
+  }
+
+  .aura-d {
+    width: 71%;
+    height: 18%;
+    left: 45%;
+    top: 70%;
+
+    background: #7588a6;
+    border-radius: 50%;
+    filter: blur(18px);
   }
 
   /* Narrow */
@@ -356,7 +382,54 @@ const projects = await getFeaturedProjects();
     }
   }
 
+  
+  
+  /* LIGHT-SPACE-ASPECT-LOCK */
+  /* FLUID-LIGHT-SPACE-START */
+
+  .aura-field {
+    left: auto;
+    right: 0;
+
+    width: var(--fluid-aura-width, 57%);
+    height: auto;
+    aspect-ratio: 1.55 / 1;
+
+    top: var(--fluid-aura-top, 48.5%);
+    bottom: auto;
+
+    transform: translateY(-50%);
+
+    opacity: calc(
+      var(--aura-strength) *
+      var(--fluid-aura-opacity, 1)
+    );
+  }
+
+  /* FLUID-LIGHT-SPACE-END */
+
   /* CHROMATIC-AURA-END */
+
+
+  /* FLUID-HERO-LAYOUT-START */
+
+  .hero {
+    padding-top:
+      clamp(143px, calc(395px - 31.5vw), 206px);
+
+    padding-bottom:
+      clamp(120px, calc(136px - 2vw), 124px);
+  }
+
+  .hero h1 {
+    font-size: clamp(
+      34px,
+      max(min(9vw, 56px), 8vw),
+      72px
+    );
+  }
+
+  /* FLUID-HERO-LAYOUT-END */
 
 </style>
 
@@ -703,4 +776,92 @@ const projects = await getFeaturedProjects();
 </script>
 
 <!-- CHROMATIC-REPULSION-END -->
+
+
+
+<!-- FLUID-LIGHT-SPACE-SCRIPT-START -->
+
+<script is:inline>
+(() => {
+  const aura = document.querySelector(
+    '.hero-chromatic-aura'
+  );
+
+  if (!aura) return;
+
+  const anchors = [
+    {
+      viewport: 600,
+      width: 79,
+      top: 26.5,
+      opacity: 0.85
+    },
+    {
+      viewport: 850,
+      width: 72,
+      top: 35.5,
+      opacity: 1
+    },
+    {
+      viewport: 1150,
+      width: 57,
+      top: 48.5,
+      opacity: 1
+    }
+  ];
+
+  function interpolate(w, key) {
+    if (w <= anchors[0].viewport) {
+      return anchors[0][key];
+    }
+
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const a = anchors[i];
+      const b = anchors[i + 1];
+
+      if (w <= b.viewport) {
+        const t = (w - a.viewport) /
+          (b.viewport - a.viewport);
+
+        const smooth = t * t * (3 - 2 * t);
+
+        return a[key] +
+          (b[key] - a[key]) * smooth;
+      }
+    }
+
+    return anchors[anchors.length - 1][key];
+  }
+
+  function update() {
+    const w = window.innerWidth;
+
+    aura.style.setProperty(
+      '--fluid-aura-width',
+      interpolate(w, 'width') + '%'
+    );
+
+    aura.style.setProperty(
+      '--fluid-aura-top',
+      interpolate(w, 'top') + '%'
+    );
+
+    aura.style.setProperty(
+      '--fluid-aura-opacity',
+      interpolate(w, 'opacity')
+    );
+  }
+
+  let frame = 0;
+
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(update);
+  }, { passive: true });
+
+  update();
+})();
+</script>
+
+<!-- FLUID-LIGHT-SPACE-SCRIPT-END -->
 
