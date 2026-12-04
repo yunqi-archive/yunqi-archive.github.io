@@ -10,7 +10,7 @@ const projects = await getFeaturedProjects();
   <header class="site-header">
     <a class="wordmark" href="#top">yunqi liu.</a>
     <nav aria-label="Main navigation">
-      <span class="about-link" aria-disabled="true">About</span>
+      <span class="about-link" aria-disabled="true" data-portfolio-about>About</span>
     </nav>
   </header>
 
@@ -201,4 +201,48 @@ const projects = await getFeaturedProjects();
       font-size: clamp(34px, 9vw, 56px);
     }
   }
+
+  /* ABOUT-MARKER-START */
+  span[data-portfolio-about] {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 80%, transparent);
+    text-underline-offset: 6px;
+  }
+
+  span[data-portfolio-about]::before {
+    content: "";
+    position: absolute;
+    inset: 1px -5px;
+    background: #8496A5;
+    clip-path: polygon(2% 7%, 97% 0, 100% 92%, 0 100%);
+    z-index: -1;
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 400ms ease, opacity 400ms ease;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    span[data-portfolio-about]:hover {
+      color: #292929;
+    }
+
+    span[data-portfolio-about]:hover::before {
+      opacity: 0.65;
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    span[data-portfolio-about]::before {
+      transition: none;
+    }
+  }
+  /* ABOUT-MARKER-END */
+
 </style>
