@@ -5,12 +5,12 @@
   --weight-extralight: 200;
   --weight-light: 300;
 
-  --color-paper: #FAF9F6;
+  --color-paper: #FAF8F2;
   --color-text: #292929;
   --color-muted: #666660;
   --color-divider: #DCDAD4;
 
-  --texture-opacity: 0.09;
+  --texture-opacity: 0.10;
 
   --page-width: 1440px;
   --page-padding: clamp(24px, 7vw, 112px);
