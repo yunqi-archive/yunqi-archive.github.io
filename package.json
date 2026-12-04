@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "new-project": "node scripts/new-project.mjs"
+    "new-project": "node scripts/new-project.mjs",
+    "publish": "bash scripts/publish.sh"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
