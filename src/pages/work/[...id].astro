@@ -1,0 +1,467 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = getProjects().filter(p => !p.data.draft);
+
+  return projects.map(project => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const { Content } = project;
+const liveUrl = data.liveUrl;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout title={`${data.title} — Yunqi Liu`}>
+<div class="project-page"
+  style={{ '--marker-color': (data as typeof data & { markerColor?: string }).markerColor || '#C9D5DB' }}
+>
+  <header class="project-nav">
+    <a class="brand" href={`${base}/`}>yunqi liu.</a>
+    <span class="about-link">About</span>
+  </header>
+
+  <main class="project-main">
+    <span id="project-start" class="project-entry-anchor" aria-hidden="true"></span>
+<a class="back-link" href={`${base}/#work`}>← All work</a>
+
+    <p class="project-category">{data.category.toUpperCase()}</p>
+
+    <div class="overview-title-row">
+      <h1 class="project-title">{data.title}</h1>
+      {liveUrl && (
+        <a
+          class="inline-link live-link"
+          href={liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {data.liveLabel || "Explore live product"}
+          <span class="live-arrow" aria-hidden="true"><svg
+  width="0.9em"
+  height="0.9em"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  style="display:inline-block;vertical-align:-0.05em;"
+><path d="M3 13L13 3M5 3H13V11"/></svg></span>
+        </a>
+      )}
+    </div>
+
+    <p class="project-subtitle">{data.subtitle}</p>
+
+    {data.overviewCover ? (
+      <img
+        class="overview-cover"
+        src={`${base}/${data.overviewCover.replace(/^\//, '')}`}
+        alt={data.overviewCoverAlt || data.title}
+      />
+    ) : (
+      <section class="hero-placeholder"></section>
+    )}
+
+    <div class="project-meta">
+      <span>{data.tools}</span>
+      <span>{data.period}</span>
+    </div>
+
+    <section class="project-intro">
+      <h2 class="intro-heading">{data.introHeading}</h2>
+      <p class="intro-body">{data.overview || data.description}</p>
+
+      <div class="project-actions">
+        
+        <a class="inline-link" href="#case-study">
+          Read case study ↓
+        </a>
+      </div>
+    </section>
+
+    <section id="case-study" class="case-study-placeholder">
+      <h2 class="case-heading">Case study</h2>
+      {data.caseStudyReady ? (
+        <Content />
+      ) : (
+        <p class="case-note">Case study coming soon.</p>
+      )}
+    </section>
+  </main>
+</div>
+</BaseLayout>
+
+<style>
+  .project-page {
+    padding-bottom: 120px;
+  }
+
+  .project-nav {
+    min-height: 75px;
+    padding-block: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    font-size: 16px;
+    letter-spacing: -0.025em;
+    color: #2d2c2a;
+    text-decoration: none;
+  }
+
+  .about-link {
+    font-size: 14px;
+    color: #6f6c67;
+    text-decoration: none;
+  }
+
+  .project-main {
+    padding-top: clamp(52px, 7vw, 96px);
+  }
+
+  .back-link {
+    display: inline-block;
+    font-size: 14px;
+    color: #6f6c67;
+    text-decoration: none;
+    margin-bottom: 48px;
+  }
+
+  .project-category {
+    margin: 0;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: #7a7771;
+  }
+
+  .project-title {
+    margin: 18px 0 0;
+    font-size: 40px;
+    line-height: 1.16;
+    letter-spacing: -0.04em;
+    font-weight: 300;
+    color: #2d2c2a;
+  }
+
+  .project-subtitle {
+    margin: 12px 0 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #6f6c67;
+  }
+
+  .hero-placeholder {
+    margin-top: 36px;
+    aspect-ratio: 2.1 / 1;
+    border: 1px solid #ddd8cf;
+    background:
+      linear-gradient(rgba(255,255,255,0.26), rgba(255,255,255,0.26)),
+      #ebe6dd;
+    display: grid;
+    place-items: center;
+  }
+
+  .hero-placeholder-inner {
+    width: calc(100% - 64px);
+    height: calc(100% - 64px);
+    border: 1px dashed #c8c1b6;
+    display: grid;
+    place-items: center;
+    color: #8a857d;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+
+  .project-meta {
+    margin-top: 22px;
+    padding: 16px 0;
+    border-bottom: 1px solid #ddd8cf;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    font-size: 14px;
+    color: #6f6c67;
+  }
+
+  .project-intro {
+    max-width: 760px;
+    padding-top: 48px;
+  }
+
+  .intro-heading {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    font-weight: 300;
+    color: #2d2c2a;
+  }
+
+  .intro-body {
+    margin: 18px 0 0;
+    font-size: 16px;
+    line-height: 1.8;
+    color: #6f6c67;
+  }
+
+  .project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 36px;
+    margin-top: 32px;
+  }
+
+  .inline-link {
+    display: inline-block;
+    font-size: 14px;
+    color: #2d2c2a;
+    text-decoration: none;
+    border-bottom: 1px solid #9f988f;
+    padding-bottom: 6px;
+  }
+
+  .case-study-placeholder {
+    margin-top: 84px;
+    padding-top: 40px;
+    border-top: 1px solid #ebe6dd;
+    max-width: 760px;
+  }
+
+  .case-heading {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    font-weight: 300;
+    color: #2d2c2a;
+  }
+
+  .case-note {
+    margin: 16px 0 0;
+    font-size: 16px;
+    line-height: 1.8;
+    color: #6f6c67;
+  }
+
+  @media (max-width: 720px) {
+    .project-title {
+      font-size: 34px;
+    }
+
+    .project-page {
+      padding-bottom: 88px;
+    }
+
+    .project-main {
+      padding-top: 56px;
+    }
+
+    .project-meta {
+      font-size: 13px;
+      gap: 16px;
+    }
+
+    .intro-heading {
+      font-size: 24px;
+    }
+
+    .project-actions {
+      gap: 20px;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hero-placeholder {
+      aspect-ratio: 1.6 / 1;
+    }
+  }
+
+  .overview-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 36px;
+  }
+
+  /* Project entry position */
+  #project-start {
+    scroll-margin-top: 32px;
+  }
+
+  :global(html:has(#project-start:target)) {
+    scroll-behavior: auto;
+  }
+
+  /* Project title and live product link */
+  .overview-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 18px;
+  }
+
+  .overview-title-row .project-title {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .live-link {
+    font-size: 18px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Paper Highlight */
+  .live-link::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 3px -8px;
+    background: var(--marker-color, #C9D5DB);
+    opacity: 0.65;
+    clip-path: polygon(
+      0 10%, 96% 0, 100% 89%, 3% 100%
+    );
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 400ms
+      cubic-bezier(0.2, 0.7, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .live-link:hover::before,
+  .live-link:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .live-arrow {
+    display: inline-block;
+    margin-left: 4px;
+    transition: transform 350ms;
+  }
+
+  .live-link:hover .live-arrow,
+  .live-link:focus-visible .live-arrow {
+    transform: translate(3px, -3px);
+  }
+
+  @media (max-width: 760px) {
+    .overview-title-row {
+      display: contents;
+    }
+
+    .project-main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-main .back-link {
+      align-self: flex-start;
+    }
+
+    .overview-title-row .project-title {
+      margin-top: 18px;
+      order: 0;
+    }
+
+    .project-subtitle {
+      order: 1;
+    }
+
+    .live-link {
+      order: 2;
+      align-self: flex-start;
+      margin-top: 18px;
+    }
+
+    .overview-cover,
+    .hero-placeholder {
+      order: 3;
+    }
+
+    .project-meta {
+      order: 4;
+    }
+
+    .project-intro {
+      order: 5;
+    }
+
+    .case-study-placeholder {
+      order: 6;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live-link::before,
+    .live-arrow {
+      transition: none;
+    }
+
+    .live-link:hover .live-arrow,
+    .live-link:focus-visible .live-arrow {
+      transform: none;
+    }
+  }
+
+
+  .project-entry-anchor {
+    position: absolute;
+    width: 1px;
+    height: 0;
+    pointer-events: none;
+  }
+
+  @media (min-width: 721px) {
+    .overview-title-row {
+      position: relative;
+      align-items: last baseline;
+    }
+
+    .overview-title-row .live-link {
+      align-self: last baseline;
+      font-size: 14px;
+    }
+
+    .overview-title-row:has(> .project-subtitle) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+
+    .overview-title-row:has(> .project-subtitle)
+    > .project-title {
+      grid-column: 1 / -1;
+    }
+
+    .overview-title-row:not(:has(.project-subtitle))
+    .live-link {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 12px);
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .live-link,
+    .overview-title-row .live-link {
+      font-size: 14px;
+    }
+  }
+
+</style>

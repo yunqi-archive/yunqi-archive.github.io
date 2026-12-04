@@ -1,0 +1,86 @@
+@import "./tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-text);
+  font-family: var(--font-primary);
+  font-weight: var(--weight-light);
+  font-size: 18px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--texture-opacity);
+  background-image: url("./paper-grain.svg");
+  background-repeat: repeat;
+  background-size: 26px 26px;
+  z-index: 0;
+}
+
+.site-shell {
+  position: relative;
+  z-index: 1;
+  max-width: var(--page-width);
+  padding-inline: var(--page-padding);
+  margin-inline: auto;
+}
+
+h1, h2, h3 {
+  font-weight: var(--weight-light);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+h1 {
+  font-weight: var(--weight-extralight);
+  font-size: clamp(48px, 7vw, 96px);
+}
+
+h2 {
+  font-size: clamp(32px, 4vw, 56px);
+}
+
+p {
+  max-width: 65ch;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 5px;
+}
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 6px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+::selection {
+  background: #DCE4E9;
+  color: #292929;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

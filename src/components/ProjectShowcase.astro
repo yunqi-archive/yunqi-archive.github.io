@@ -1,0 +1,458 @@
+---
+import type { Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  reverse?: boolean;
+}
+
+const { project, reverse = false } = Astro.props;
+const { data } = project;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = `${base}/work/${project.id}/#project-start`;
+---
+
+<article
+  class:list={['showcase', { reverse: !reverse }]}
+  style={{ '--marker-color': (data as typeof data & { markerColor?: string }).markerColor || '#C9D5DB' }}
+>
+  <div class="project-copy">
+    <h2>{data.title}</h2>
+    <p class="description">{data.subtitle}</p>
+    <p class="metadata">{data.category}</p>
+    <a class="project-link" href={href}>
+      See project <span class="project-arrow" aria-hidden="true"><svg
+  width="0.9em"
+  height="0.9em"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  style="display:inline-block;vertical-align:-0.05em;"
+><path d="M3 13L13 3M5 3H13V11"/></svg></span>
+    </a>
+  </div>
+
+  <a
+    class="project-cover"
+    href={href}
+    style={`--cover-bg: ${data.coverBackground}`}
+    aria-label={`View ${data.title}`}
+  >
+    {data.cover ? (
+      <img
+        src={`${base}/${data.cover.replace(/^\//, '')}`}
+        alt={data.coverAlt || data.title}
+        loading="lazy"
+      />
+    ) : (
+      <div aria-hidden="true"></div>
+    )}
+  </a>
+</article>
+
+<style>
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(38vw, 600px, 50%);
+    grid-template-areas: "copy cover";
+    gap: clamp(32px, 6vw, 100px);
+    align-items: center;
+  }
+
+  .showcase.reverse {
+    grid-template-columns: min(38vw, 600px, 50%) minmax(0, 1fr);
+    grid-template-areas: "cover copy";
+  }
+
+  .project-copy {
+    grid-area: copy;
+  }
+
+  .metadata {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #706F69;
+    margin: 14px 0 0;
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    margin: 0;
+  }
+
+  .description {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--color-muted);
+    line-height: 1.6;
+    margin: 8px 0 0;
+  }
+
+  .project-link {
+    display: inline-block;
+    margin-top: 24px;
+    font-size: 13px;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 5px;
+  }
+
+  .project-cover {
+    grid-area: cover;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 7 / 5;
+    background: var(--cover-bg);
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  .project-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .cover-placeholder {
+    padding: 10%;
+    text-align: center;
+    color: #405561;
+  }
+
+  .cover-placeholder span {
+    display: block;
+    font-size: clamp(24px, 3vw, 46px);
+    font-weight: 200;
+    line-height: 1.15;
+  }
+
+  .cover-placeholder small {
+    display: block;
+    margin-top: 20px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 700px) {
+    .showcase, .showcase.reverse {
+      grid-template-columns: 1fr;
+      grid-template-areas: "copy" "cover";
+      gap: 28px;
+    }
+  }
+
+  .project-link {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .project-link::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 3px -8px;
+    background: var(--marker-color, #C9D5DB);
+    opacity: 0.65;
+    clip-path: polygon(
+      0 10%, 96% 0, 100% 89%, 3% 100%
+    );
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 400ms
+      cubic-bezier(0.2, 0.7, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .project-link:hover::before,
+  .project-link:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .project-arrow {
+    display: inline-block;
+    margin-left: 4px;
+    transition: transform 350ms;
+  }
+
+  .project-link:hover .project-arrow,
+  .project-link:focus-visible .project-arrow {
+    transform: translate(3px, -3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-link::before,
+    .project-arrow {
+      transition: none;
+    }
+  }
+
+
+  .project-cover {
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+      transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 500ms;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .project-cover:hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 16px 30px -12px rgba(101, 82, 96, 0.25);
+    }
+  }
+
+  .project-cover:focus-visible {
+    outline: 2px solid #9D89A0;
+    outline-offset: 5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-cover {
+      transition: none;
+    }
+
+    .project-cover:hover {
+      transform: none;
+    }
+  }
+
+
+  .project-cover {
+    position: relative;
+    border-radius: 8px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 400ms
+      cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .project-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 3px 12px rgba(101, 82, 96, 0.19);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .project-cover:hover {
+      transform: translateY(2px) scale(0.99);
+      box-shadow: none;
+    }
+
+    .project-cover:hover::after {
+      opacity: 1;
+    }
+  }
+
+  .project-cover:focus-visible {
+    outline: 2px solid #9D89A0;
+    outline-offset: 5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-cover,
+    .project-cover::after {
+      transition: none;
+    }
+
+    .project-cover:hover {
+      transform: none;
+    }
+  }
+
+
+
+
+
+
+
+
+
+
+/* WORK-STYLE-START */
+
+  .showcase {
+    position: relative;
+    isolation: isolate;
+
+    --pigment-flip: 1;
+    --pigment-opacity: 0.52;
+
+    --pigment-main:
+      var(--marker-color, #C9D5DB);
+
+    --pigment-base:
+      var(
+        --cover-background,
+        color-mix(
+          in srgb,
+          var(--pigment-main) 65%,
+          #FAF9F6
+        )
+      );
+
+    --pigment-accent:
+      color-mix(
+        in srgb,
+        var(--pigment-main) 55%,
+        #A5B2BE
+      );
+  }
+
+  .showcase:has(
+    a[href*="same-life-different-city"]
+  ) {
+    --pigment-accent: #A5B2BE;
+  }
+
+  .showcase:has(
+    a[href*="homemix"]
+  ) {
+    --pigment-accent: #B9BEA4;
+  }
+
+  .showcase:nth-child(even of .showcase) {
+    --pigment-flip: -1;
+  }
+
+  .showcase::before {
+    content: "";
+    position: absolute;
+    inset: -12px 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background:
+      radial-gradient(
+        ellipse 40% 45% at 60% 28%,
+        color-mix(
+          in srgb,
+          var(--pigment-accent) 65%,
+          transparent
+        ),
+        transparent 100%
+      ),
+
+      radial-gradient(
+        ellipse 45% 50% at 48% 77%,
+        color-mix(
+          in srgb,
+          var(--pigment-accent) 35%,
+          transparent
+        ),
+        transparent 100%
+      ),
+
+      linear-gradient(
+        90deg,
+        var(--pigment-base) 0%,
+        var(--pigment-base) 25%,
+        var(--pigment-main) 48%,
+        color-mix(
+          in srgb,
+          var(--pigment-main) 75%,
+          var(--pigment-accent)
+        ) 65%,
+        var(--pigment-base) 100%
+      );
+
+    mask-image:
+      url("data:image/svg+xml,%0A%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20%20%20%20%20viewBox%3D%220%200%201200%20400%22%0A%20%20%20%20%20preserveAspectRatio%3D%22none%22%3E%0A%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22deposit%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2230%25%22%20stop-color%3D%22white%22%0A%20%20%20%20%20%20%20%20%20%20%20%20stop-opacity%3D%22.95%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22white%22%0A%20%20%20%20%20%20%20%20%20%20%20%20stop-opacity%3D%22.62%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2280%25%22%20stop-color%3D%22white%22%0A%20%20%20%20%20%20%20%20%20%20%20%20stop-opacity%3D%22.18%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22white%22%0A%20%20%20%20%20%20%20%20%20%20%20%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%0A%20%20%20%20%3Cfilter%20id%3D%22pigment%22%0A%20%20%20%20%20%20%20%20%20%20%20%20x%3D%22-20%25%22%20y%3D%22-30%25%22%0A%20%20%20%20%20%20%20%20%20%20%20%20width%3D%22140%25%22%20height%3D%22160%25%22%0A%20%20%20%20%20%20%20%20%20%20%20%20color-interpolation-filters%3D%22sRGB%22%3E%0A%0A%20%20%20%20%20%20%3CfeTurbulence%0A%20%20%20%20%20%20%20%20type%3D%22fractalNoise%22%0A%20%20%20%20%20%20%20%20baseFrequency%3D%22.012%20.038%22%0A%20%20%20%20%20%20%20%20numOctaves%3D%224%22%0A%20%20%20%20%20%20%20%20seed%3D%2212%22%0A%20%20%20%20%20%20%20%20result%3D%22organic%22%2F%3E%0A%0A%20%20%20%20%20%20%3CfeDisplacementMap%0A%20%20%20%20%20%20%20%20in%3D%22SourceGraphic%22%0A%20%20%20%20%20%20%20%20in2%3D%22organic%22%0A%20%20%20%20%20%20%20%20scale%3D%2232%22%0A%20%20%20%20%20%20%20%20xChannelSelector%3D%22R%22%0A%20%20%20%20%20%20%20%20yChannelSelector%3D%22G%22%0A%20%20%20%20%20%20%20%20result%3D%22distorted%22%2F%3E%0A%0A%20%20%20%20%20%20%3CfeGaussianBlur%0A%20%20%20%20%20%20%20%20in%3D%22distorted%22%0A%20%20%20%20%20%20%20%20stdDeviation%3D%224%22%0A%20%20%20%20%20%20%20%20result%3D%22softened%22%2F%3E%0A%0A%20%20%20%20%20%20%3CfeTurbulence%0A%20%20%20%20%20%20%20%20type%3D%22fractalNoise%22%0A%20%20%20%20%20%20%20%20baseFrequency%3D%22.74%22%0A%20%20%20%20%20%20%20%20numOctaves%3D%223%22%0A%20%20%20%20%20%20%20%20seed%3D%228%22%0A%20%20%20%20%20%20%20%20result%3D%22grain%22%2F%3E%0A%0A%20%20%20%20%20%20%3CfeColorMatrix%0A%20%20%20%20%20%20%20%20in%3D%22grain%22%0A%20%20%20%20%20%20%20%20type%3D%22matrix%22%0A%20%20%20%20%20%20%20%20values%3D%22%0A%20%20%20%20%20%20%20%20%20%200%200%200%200%200%0A%20%20%20%20%20%20%20%20%20%200%200%200%200%200%0A%20%20%20%20%20%20%20%20%20%200%200%200%200%200%0A%20%20%20%20%20%20%20%20%20%201%200%200%200%200%22%0A%20%20%20%20%20%20%20%20result%3D%22grainAlpha%22%2F%3E%0A%0A%20%20%20%20%20%20%3CfeComponentTransfer%20in%3D%22grainAlpha%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20result%3D%22particles%22%3E%0A%20%20%20%20%20%20%20%20%3CfeFuncA%0A%20%20%20%20%20%20%20%20%20%20type%3D%22table%22%0A%20%20%20%20%20%20%20%20%20%20tableValues%3D%220.05%200.16%200.55%200.98%201%22%2F%3E%0A%20%20%20%20%20%20%3C%2FfeComponentTransfer%3E%0A%0A%20%20%20%20%20%20%3CfeComposite%0A%20%20%20%20%20%20%20%20in%3D%22softened%22%0A%20%20%20%20%20%20%20%20in2%3D%22particles%22%0A%20%20%20%20%20%20%20%20operator%3D%22in%22%2F%3E%0A%0A%20%20%20%20%3C%2Ffilter%3E%0A%20%20%3C%2Fdefs%3E%0A%0A%20%20%3Cg%20filter%3D%22url%28%23pigment%29%22%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22475%22%20cy%3D%22200%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20rx%3D%22690%22%20ry%3D%22230%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22url%28%23deposit%29%22%2F%3E%0A%0A%20%20%20%20%3Cellipse%20cx%3D%22650%22%20cy%3D%22145%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20rx%3D%22455%22%20ry%3D%22150%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22url%28%23deposit%29%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20opacity%3D%22.48%22%2F%3E%0A%0A%20%20%20%20%3Cellipse%20cx%3D%22590%22%20cy%3D%22265%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20rx%3D%22440%22%20ry%3D%22140%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22url%28%23deposit%29%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20opacity%3D%22.35%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A"),
+      linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 7%,
+        black 93%,
+        transparent 100%
+      );
+
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    mask-mode: alpha;
+    mask-composite: intersect;
+
+    opacity: var(--pigment-opacity);
+
+    transform: scaleX(var(--pigment-flip));
+
+    transition:
+      opacity 650ms ease,
+      transform 650ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .showcase:has(.project-cover:hover)::before {
+      opacity: 0.58;
+      transform:
+        scaleX(var(--pigment-flip))
+        scale(1.025);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .showcase,
+    .showcase:nth-child(even of .showcase) {
+      --pigment-flip: 1;
+    }
+
+    .showcase::before {
+      inset: 0;
+      opacity: 0.32;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .showcase::before {
+      transition: none;
+    }
+
+    .showcase:has(.project-cover:hover)::before {
+      transform: scaleX(var(--pigment-flip));
+    }
+  }
+
+  :global(body) {
+    counter-reset: portfolio-work;
+  }
+
+  .showcase {
+    counter-increment: portfolio-work;
+  }
+
+  .project-copy::before {
+    content: counter(portfolio-work, decimal-leading-zero) " /";
+    display: block;
+    margin-bottom: 16px;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.14em;
+    color: #857E77;
+  }
+
+  .showcase + .showcase::after {
+    content: "";
+    position: absolute;
+    top: -28px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #D6D0C8;
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+/* WORK-STYLE-END */
+</style>
