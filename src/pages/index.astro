@@ -267,7 +267,8 @@ const projects = await getFeaturedProjects();
     left: calc(-1 * var(--page-padding));
     right: calc(-1 * var(--page-padding));
     pointer-events: none;
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
     z-index: -1;
 
     --aura-strength: 0.22;
