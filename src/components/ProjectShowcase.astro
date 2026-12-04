@@ -42,6 +42,8 @@ const href = `${base}/work/${project.id}/#project-start`;
     style={`--cover-bg: ${data.coverBackground}`}
     aria-label={`View ${data.title}`}
   >
+    
+    <div class="postcard-face">
     {data.cover ? (
       <img
         src={`${base}/${data.cover.replace(/^\//, '')}`}
@@ -51,6 +53,8 @@ const href = `${base}/work/${project.id}/#project-start`;
     ) : (
       <div aria-hidden="true"></div>
     )}
+  
+    </div>
   </a>
 </article>
 
@@ -283,50 +287,52 @@ const href = `${base}/work/${project.id}/#project-start`;
 
 
 /* WORK-STYLE-START */
+  /* PIGMENT-POSTCARD-START */
 
   .showcase {
     position: relative;
     isolation: isolate;
 
-    --pigment-flip: 1;
-    --pigment-opacity: 0.52;
-
-    --pigment-main:
-      var(--marker-color, #C9D5DB);
-
-    --pigment-base:
-      var(
-        --cover-background,
-        color-mix(
-          in srgb,
-          var(--pigment-main) 65%,
-          #FAF9F6
-        )
-      );
-
-    --pigment-accent:
-      color-mix(
-        in srgb,
-        var(--pigment-main) 55%,
-        #A5B2BE
-      );
-  }
-
-  .showcase:has(
-    a[href*="same-life-different-city"]
-  ) {
-    --pigment-accent: #A5B2BE;
-  }
-
-  .showcase:has(
-    a[href*="homemix"]
-  ) {
-    --pigment-accent: #B9BEA4;
-  }
-
-  .showcase:nth-child(even of .showcase) {
     --pigment-flip: -1;
+    --pigment-opacity: 0.30;
+
+    --pigment-main: var(--marker-color, #C9D5DB);
+    --pigment-accent: color-mix(
+      in srgb, var(--pigment-main) 55%, #A5B2BE
+    );
+    --pigment-fade: var(--pigment-main);
+
+    --paper-color: color-mix(
+      in srgb, var(--pigment-main) 65%, #49464D
+    );
+
+    --paper-x: -2px;
+    --paper-rotation: 1deg;
   }
+
+  .showcase.reverse {
+    --pigment-flip: 1;
+    --paper-x: 2px;
+    --paper-rotation: -1deg;
+  }
+
+  /* Project palettes */
+
+  .showcase:has(a[href*="same-life-different-city"]) {
+    --pigment-main: #B7A5C3;
+    --pigment-accent: #B1BBCA;
+    --pigment-fade: #C3B7CA;
+    --paper-color: #92869C;
+  }
+
+  .showcase:has(a[href*="homemix"]) {
+    --pigment-main: #CCA38C;
+    --pigment-accent: #B0B49A;
+    --pigment-fade: #CDB9A2;
+    --paper-color: #8F907B;
+  }
+
+  /* Horizontal pigment trace */
 
   .showcase::before {
     content: "";
@@ -335,57 +341,20 @@ const href = `${base}/work/${project.id}/#project-start`;
     z-index: -1;
     pointer-events: none;
 
-    background:
-      radial-gradient(
-        ellipse 40% 45% at 60% 28%,
-        color-mix(
-          in srgb,
-          var(--pigment-accent) 65%,
-          transparent
-        ),
-        transparent 100%
-      ),
+    background: linear-gradient(
+      90deg,
+      var(--pigment-main) 25%,
+      var(--pigment-main) 40%,
+      var(--pigment-accent) 60%,
+      var(--pigment-fade) 85%
+    );
 
-      radial-gradient(
-        ellipse 45% 50% at 48% 77%,
-        color-mix(
-          in srgb,
-          var(--pigment-accent) 35%,
-          transparent
-        ),
-        transparent 100%
-      ),
-
-      linear-gradient(
-        90deg,
-        var(--pigment-base) 0%,
-        var(--pigment-base) 25%,
-        var(--pigment-main) 48%,
-        color-mix(
-          in srgb,
-          var(--pigment-main) 75%,
-          var(--pigment-accent)
-        ) 65%,
-        var(--pigment-base) 100%
-      );
-
-    mask-image:
-      url("data:image/svg+xml,%0A%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20%20%20%20%20viewBox%3D%220%200%201200%20400%22%0A%20%20%20%20%20preserveAspectRatio%3D%22none%22%3E%0A%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22deposit%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22white%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2230%25%22%20stop-color%3D%22white%22%0A%20%20%20%20%20%20%20%20%20%20%20%20stop-opacity%3D%22.95%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22white%22%0A%20%20%20%20%20%20%20%20%20%20%20%20stop-opacity%3D%22.62%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2280%25%22%20stop-color%3D%22white%22%0A%20%20%20%20%20%20%20%20%20%20%20%20stop-opacity%3D%22.18%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22white%22%0A%20%20%20%20%20%20%20%20%20%20%20%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%0A%20%20%20%20%3Cfilter%20id%3D%22pigment%22%0A%20%20%20%20%20%20%20%20%20%20%20%20x%3D%22-20%25%22%20y%3D%22-30%25%22%0A%20%20%20%20%20%20%20%20%20%20%20%20width%3D%22140%25%22%20height%3D%22160%25%22%0A%20%20%20%20%20%20%20%20%20%20%20%20color-interpolation-filters%3D%22sRGB%22%3E%0A%0A%20%20%20%20%20%20%3CfeTurbulence%0A%20%20%20%20%20%20%20%20type%3D%22fractalNoise%22%0A%20%20%20%20%20%20%20%20baseFrequency%3D%22.012%20.038%22%0A%20%20%20%20%20%20%20%20numOctaves%3D%224%22%0A%20%20%20%20%20%20%20%20seed%3D%2212%22%0A%20%20%20%20%20%20%20%20result%3D%22organic%22%2F%3E%0A%0A%20%20%20%20%20%20%3CfeDisplacementMap%0A%20%20%20%20%20%20%20%20in%3D%22SourceGraphic%22%0A%20%20%20%20%20%20%20%20in2%3D%22organic%22%0A%20%20%20%20%20%20%20%20scale%3D%2232%22%0A%20%20%20%20%20%20%20%20xChannelSelector%3D%22R%22%0A%20%20%20%20%20%20%20%20yChannelSelector%3D%22G%22%0A%20%20%20%20%20%20%20%20result%3D%22distorted%22%2F%3E%0A%0A%20%20%20%20%20%20%3CfeGaussianBlur%0A%20%20%20%20%20%20%20%20in%3D%22distorted%22%0A%20%20%20%20%20%20%20%20stdDeviation%3D%224%22%0A%20%20%20%20%20%20%20%20result%3D%22softened%22%2F%3E%0A%0A%20%20%20%20%20%20%3CfeTurbulence%0A%20%20%20%20%20%20%20%20type%3D%22fractalNoise%22%0A%20%20%20%20%20%20%20%20baseFrequency%3D%22.74%22%0A%20%20%20%20%20%20%20%20numOctaves%3D%223%22%0A%20%20%20%20%20%20%20%20seed%3D%228%22%0A%20%20%20%20%20%20%20%20result%3D%22grain%22%2F%3E%0A%0A%20%20%20%20%20%20%3CfeColorMatrix%0A%20%20%20%20%20%20%20%20in%3D%22grain%22%0A%20%20%20%20%20%20%20%20type%3D%22matrix%22%0A%20%20%20%20%20%20%20%20values%3D%22%0A%20%20%20%20%20%20%20%20%20%200%200%200%200%200%0A%20%20%20%20%20%20%20%20%20%200%200%200%200%200%0A%20%20%20%20%20%20%20%20%20%200%200%200%200%200%0A%20%20%20%20%20%20%20%20%20%201%200%200%200%200%22%0A%20%20%20%20%20%20%20%20result%3D%22grainAlpha%22%2F%3E%0A%0A%20%20%20%20%20%20%3CfeComponentTransfer%20in%3D%22grainAlpha%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20result%3D%22particles%22%3E%0A%20%20%20%20%20%20%20%20%3CfeFuncA%0A%20%20%20%20%20%20%20%20%20%20type%3D%22table%22%0A%20%20%20%20%20%20%20%20%20%20tableValues%3D%220.05%200.16%200.55%200.98%201%22%2F%3E%0A%20%20%20%20%20%20%3C%2FfeComponentTransfer%3E%0A%0A%20%20%20%20%20%20%3CfeComposite%0A%20%20%20%20%20%20%20%20in%3D%22softened%22%0A%20%20%20%20%20%20%20%20in2%3D%22particles%22%0A%20%20%20%20%20%20%20%20operator%3D%22in%22%2F%3E%0A%0A%20%20%20%20%3C%2Ffilter%3E%0A%20%20%3C%2Fdefs%3E%0A%0A%20%20%3Cg%20filter%3D%22url%28%23pigment%29%22%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22475%22%20cy%3D%22200%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20rx%3D%22690%22%20ry%3D%22230%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22url%28%23deposit%29%22%2F%3E%0A%0A%20%20%20%20%3Cellipse%20cx%3D%22650%22%20cy%3D%22145%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20rx%3D%22455%22%20ry%3D%22150%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22url%28%23deposit%29%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20opacity%3D%22.48%22%2F%3E%0A%0A%20%20%20%20%3Cellipse%20cx%3D%22590%22%20cy%3D%22265%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20rx%3D%22440%22%20ry%3D%22140%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20fill%3D%22url%28%23deposit%29%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20opacity%3D%22.35%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A"),
-      linear-gradient(
-        to bottom,
-        transparent 0%,
-        black 7%,
-        black 93%,
-        transparent 100%
-      );
-
+    mask-image: url("../styles/pigment-trace.svg");
     mask-size: 100% 100%;
     mask-repeat: no-repeat;
     mask-mode: alpha;
-    mask-composite: intersect;
 
     opacity: var(--pigment-opacity);
-
     transform: scaleX(var(--pigment-flip));
 
     transition:
@@ -393,24 +362,87 @@ const href = `${base}/work/${project.id}/#project-start`;
       transform 650ms ease;
   }
 
+  /* Layered Postcard */
+
+  .project-cover {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    background: transparent;
+    border-radius: 2px;
+  }
+
+  .project-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background: var(--paper-color);
+    border-radius: 1px;
+
+    transform:
+      translate(var(--paper-x), 2px)
+      rotate(var(--paper-rotation));
+
+    box-shadow: 0 3px 7px
+      rgba(55, 46, 51, 0.09);
+
+    pointer-events: none;
+  }
+
+  .postcard-face {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+
+    background: var(--cover-bg);
+    border-radius: 2px;
+
+    box-shadow: 0 2px 6px
+      rgba(55, 46, 51, 0.08);
+  }
+
+  .project-cover::after {
+    z-index: 1;
+  }
+
+  /* Preserve cover hover behaviour */
+
   @media (hover: hover) and (pointer: fine) {
     .showcase:has(.project-cover:hover)::before {
-      opacity: 0.58;
+      opacity: 0.36;
       transform:
         scaleX(var(--pigment-flip))
         scale(1.025);
     }
   }
 
+  /* Mobile: pigment extends upward from cover */
+
   @media (max-width: 700px) {
     .showcase,
-    .showcase:nth-child(even of .showcase) {
+    .showcase.reverse {
       --pigment-flip: 1;
+      --paper-x: 2px;
+      --paper-rotation: -1deg;
     }
 
     .showcase::before {
       inset: 0;
-      opacity: 0.32;
+
+      background: linear-gradient(
+        to top,
+        var(--pigment-main) 25%,
+        var(--pigment-accent) 60%,
+        var(--pigment-fade) 85%
+      );
+
+      mask-image:
+        url("../styles/pigment-trace-mobile.svg");
     }
   }
 
@@ -423,6 +455,8 @@ const href = `${base}/work/${project.id}/#project-start`;
       transform: scaleX(var(--pigment-flip));
     }
   }
+
+  /* PIGMENT-POSTCARD-END */
 
   :global(body) {
     counter-reset: portfolio-work;
@@ -455,4 +489,174 @@ const href = `${base}/work/${project.id}/#project-start`;
   }
 
 /* WORK-STYLE-END */
+
+  /* POSTCARD-PRESS-START */
+
+  .showcase {
+    --press-x: 6px;
+    --press-y: -5px;
+    --press-scale: 0.98;
+  }
+
+  .showcase.reverse {
+    --press-x: -6px;
+  }
+
+  .postcard-face {
+    transition:
+      transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 400ms ease;
+  }
+
+  /* Remove the old whole-card inset shadow */
+  .project-cover::after {
+    content: none;
+  }
+
+  /* Independent shadow on the upper postcard */
+  .postcard-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+
+    box-shadow:
+      inset 0 6px 18px rgba(55, 46, 51, 0.32),
+      inset 0 1px 4px rgba(55, 46, 51, 0.16);
+
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+
+    /* Keep the solid backing paper stationary */
+    .project-cover:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Move only the upper postcard */
+    .project-cover:hover .postcard-face {
+      transform:
+        translate(var(--press-x), var(--press-y))
+        scale(var(--press-scale));
+
+      box-shadow: none;
+    }
+
+    .project-cover:hover .postcard-face::after {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .postcard-face,
+    .postcard-face::after {
+      transition: none;
+    }
+
+    .project-cover:hover .postcard-face {
+      transform: none;
+    }
+  }
+
+  /* POSTCARD-PRESS-END */
+
+
+  
+
+
+  
+  /* SINGLE-LIQUID-PRESS-START */
+
+  /* OLD-INWARD-PAPER */
+
+  .showcase::before,
+  .project-cover::before {
+    content: none;
+  }
+
+  .project-cover {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--cover-bg);
+    box-shadow: none;
+
+    transition:
+      transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .postcard-face {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    box-shadow: none;
+    transform: none;
+    transition: none;
+  }
+
+  .postcard-face::before,
+  .postcard-face::after {
+    content: none;
+  }
+
+  .project-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+
+    box-shadow:
+      inset 0 3px 12px rgba(101, 82, 96, 0.19);
+
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+
+  .project-cover:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .project-cover:hover .postcard-face {
+    transform: none;
+    box-shadow: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+
+    .project-cover:hover {
+      transform: translateY(2px) scale(0.99);
+      box-shadow: none;
+    }
+
+    .project-cover:hover::after {
+      opacity: 1;
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .project-cover,
+    .project-cover::after {
+      transition: none;
+    }
+
+    .project-cover:hover {
+      transform: none;
+    }
+
+  }
+
+  /* SINGLE-LIQUID-PRESS-END */
+
+
 </style>

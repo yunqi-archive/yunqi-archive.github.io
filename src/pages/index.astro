@@ -16,6 +16,14 @@ const projects = await getFeaturedProjects();
 
   <main id="top">
     <section class="hero">
+    <div class="hero-chromatic-aura" aria-hidden="true">
+      <div class="aura-field">
+        <div class="aura-layer aura-a"></div>
+        <div class="aura-layer aura-b"></div>
+        <div class="aura-layer aura-c"></div>
+      </div>
+    </div>
+
       <p class="eyebrow">
         Design · Data · Human Experience
       </p>
@@ -245,4 +253,453 @@ const projects = await getFeaturedProjects();
   }
   /* ABOUT-MARKER-END */
 
+
+  /* CHROMATIC-AURA-START */
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .hero-chromatic-aura {
+    position: absolute;
+    inset: 0;
+    left: calc(-1 * var(--page-padding));
+    right: calc(-1 * var(--page-padding));
+    pointer-events: none;
+    overflow: hidden;
+    z-index: -1;
+
+    --aura-strength: 0.22;
+    --artleft: 43%;
+  }
+
+  .aura-field {
+    position: absolute;
+    left: var(--artleft);
+    right: 0;
+    top: 0;
+    bottom: 3%;
+    opacity: var(--aura-strength);
+  }
+
+  .aura-layer {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .aura-a {
+    width: 105%;
+    height: 86%;
+    left: 26%;
+    top: 5%;
+
+    background: radial-gradient(
+      ellipse,
+      #292F54 0%,
+      #3A477C 22%,
+      #797CBB 34%,
+      #CC7E99 48%,
+      #E7B08D 59%,
+      #E6D9D3 68%,
+      transparent 74%
+    );
+
+    filter: blur(clamp(11px, 1.6vw, 24px));
+    transform: rotate(-20deg);
+  }
+
+  .aura-b {
+    width: 43%;
+    height: 23%;
+    left: 67%;
+    top: 29%;
+    background: #F0D6B8;
+    border-radius: 50%;
+    filter: blur(clamp(18px, 2.6vw, 38px));
+    opacity: 0.55;
+  }
+
+  .aura-c {
+    width: 44%;
+    height: 14%;
+    left: 29%;
+    top: 60%;
+    background: #7AA4B4;
+    border-radius: 50%;
+    filter: blur(clamp(25px, 3.6vw, 52px));
+  }
+
+  /* Narrow */
+  @media (max-width: 1000px) {
+    .hero-chromatic-aura {
+      --artleft: 28%;
+    }
+
+    .aura-field {
+      top: 2%;
+      bottom: 31%;
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 720px) {
+    .hero-chromatic-aura {
+      --artleft: 21%;
+    }
+
+    .aura-field {
+      top: 0;
+      bottom: 47%;
+      opacity: calc(var(--aura-strength) * 0.85);
+    }
+  }
+
+  /* CHROMATIC-AURA-END */
+
 </style>
+
+
+<!-- CHROMATIC-REPULSION-START -->
+
+<script is:inline>
+(() => {
+  const aura = document.querySelector('.hero-chromatic-aura');
+  if (!aura) return;
+
+  const motion = window.matchMedia(
+    '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+  );
+
+  const RADIUS = 160;
+  const DISTANCE = 18;
+  const RESPONSE = 80;
+  const RECOVERY = 260;
+
+  // Preserve the original aura styling.
+  const originalInline = aura.style.filter;
+  const originalFilter = getComputedStyle(aura).filter;
+
+  const ns = 'http://www.w3.org/2000/svg';
+
+  function make(tag, attrs = {}) {
+    const el = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([k, v]) =>
+      el.setAttribute(k, v)
+    );
+    return el;
+  }
+
+  // Generate a smooth radial displacement field.
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 160;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const data = ctx.createImageData(160, 160);
+
+  for (let y = 0; y < 160; y++) {
+    for (let x = 0; x < 160; x++) {
+      const dx = (x - 79.5) / 79.5;
+      const dy = (y - 79.5) / 79.5;
+      const r = Math.hypot(dx, dy);
+
+      const force = r < 1
+        ? Math.pow(Math.sin(Math.PI * r), 1.5)
+        : 0;
+
+      const i = (y * 160 + x) * 4;
+
+      data.data[i] =
+        128 - 127 * force * dx / (r || 1);
+
+      data.data[i + 1] =
+        128 - 127 * force * dy / (r || 1);
+
+      data.data[i + 2] = 128;
+      data.data[i + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(data, 0, 0);
+
+  const svg = make('svg', {
+    width: 0,
+    height: 0,
+    'aria-hidden': 'true'
+  });
+
+  svg.style.cssText =
+    'position:absolute;pointer-events:none;';
+
+  const defs = make('defs');
+
+  const filter = make('filter', {
+    id: 'hero-chromatic-repulsion',
+    x: '-25%',
+    y: '-25%',
+    width: '150%',
+    height: '150%',
+    primitiveUnits: 'userSpaceOnUse',
+    'color-interpolation-filters': 'sRGB'
+  });
+
+  const neutral = make('feFlood', {
+    'flood-color': '#808080',
+    result: 'neutral'
+  });
+
+  const field = make('feImage', {
+    href: canvas.toDataURL(),
+    x: 0,
+    y: 0,
+    width: RADIUS * 2,
+    height: RADIUS * 2,
+    preserveAspectRatio: 'none',
+    result: 'field'
+  });
+
+  const merge = make('feMerge', {
+    result: 'displacement'
+  });
+
+  merge.append(
+    make('feMergeNode', { in: 'neutral' }),
+    make('feMergeNode', { in: 'field' })
+  );
+
+  const displacement = make(
+    'feDisplacementMap',
+    {
+      in: 'SourceGraphic',
+      in2: 'displacement',
+      scale: 0,
+      xChannelSelector: 'R',
+      yChannelSelector: 'G'
+    }
+  );
+
+
+  // AURA-EDGE-PROTECTION
+
+  const edgeMask = make('feImage', {
+    x: 0,
+    y: 0,
+    preserveAspectRatio: 'none',
+    result: 'edgeMask'
+  });
+
+  const safeField = make('feComposite', {
+    in: 'field',
+    in2: 'edgeMask',
+    operator: 'in',
+    result: 'safeField'
+  });
+
+  merge.lastElementChild.setAttribute(
+    'in', 'safeField'
+  );
+
+  let edgeKey = '';
+
+
+
+  function updateEdgeMask() {
+    const rect = aura.getBoundingClientRect();
+    const w = aura.offsetWidth;
+    const h = aura.offsetHeight;
+
+    if (!w || !h || !rect.width) return;
+
+    const right = Math.max(0, Math.min(
+      w,
+      (document.documentElement.clientWidth - rect.left)
+      * w / rect.width
+    ));
+
+    const key = `${w}:${h}:${right}`;
+    if (key === edgeKey) return;
+    edgeKey = key;
+
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = 256;
+    maskCanvas.height = 256;
+
+    const c = maskCanvas.getContext('2d');
+    const pixels = c.createImageData(256, 256);
+
+    function smooth(v) {
+      v = Math.max(0, Math.min(1, v));
+      return v * v * (3 - 2 * v);
+    }
+
+    for (let y = 0; y < 256; y++) {
+      for (let x = 0; x < 256; x++) {
+
+        const px = x / 255 * w;
+        const py = y / 255 * h;
+
+        const alpha =
+          smooth(px / 80) *
+          smooth((right - px) / 64) *
+          smooth(py / 96) *
+          smooth((h - py) / 96);
+
+        const i = (y * 256 + x) * 4;
+
+        pixels.data[i] = 255;
+        pixels.data[i + 1] = 255;
+        pixels.data[i + 2] = 255;
+        pixels.data[i + 3] = Math.round(alpha * 255);
+      }
+    }
+
+    c.putImageData(pixels, 0, 0);
+
+    edgeMask.setAttribute('width', w);
+    edgeMask.setAttribute('height', h);
+    edgeMask.setAttribute('href', maskCanvas.toDataURL());
+  }
+
+  filter.append(
+    neutral,
+    field,
+    edgeMask,
+    safeField,
+    merge,
+    displacement
+  );
+
+  updateEdgeMask();
+
+  window.addEventListener(
+    'resize', updateEdgeMask, { passive: true }
+  );
+
+
+  defs.append(filter);
+  svg.append(defs);
+  document.body.append(svg);
+
+  let x = 0;
+  let y = 0;
+  let targetX = 0;
+  let targetY = 0;
+
+  let strength = 0;
+  let targetStrength = 0;
+
+  let frame = 0;
+  let last = 0;
+  let attached = false;
+
+  function animate(now) {
+    const dt = last
+      ? Math.min(now - last, 40)
+      : 16;
+
+    last = now;
+
+    const follow = 1 - Math.exp(-dt / RESPONSE);
+
+    const ease = 1 - Math.exp(
+      -dt / (targetStrength ? RESPONSE : RECOVERY)
+    );
+
+    x += (targetX - x) * follow;
+    y += (targetY - y) * follow;
+
+    strength +=
+      (targetStrength - strength) * ease;
+
+    field.setAttribute('x', x - RADIUS);
+    field.setAttribute('y', y - RADIUS);
+
+    displacement.setAttribute(
+      'scale',
+      DISTANCE * 2 * strength
+    );
+
+    if (!targetStrength && strength < 0.003) {
+      aura.style.filter = originalInline;
+      attached = false;
+      strength = 0;
+      frame = 0;
+      last = 0;
+      return;
+    }
+
+    frame = requestAnimationFrame(animate);
+  }
+
+  function release() {
+    targetStrength = 0;
+  }
+
+  window.addEventListener('pointermove', e => {
+    if (!motion.matches || e.pointerType === 'touch') {
+      release();
+      return;
+    }
+
+    const rect = aura.getBoundingClientRect();
+
+    const inside =
+      e.clientX >= rect.left &&
+      e.clientX <= rect.right &&
+      e.clientY >= rect.top &&
+      e.clientY <= rect.bottom;
+
+    if (!inside) {
+      release();
+      return;
+    }
+
+    targetX = (e.clientX - rect.left)
+      * aura.offsetWidth / (rect.width || 1);
+
+    targetY = (e.clientY - rect.top)
+      * aura.offsetHeight / (rect.height || 1);
+
+    targetStrength = 1;
+
+    if (!attached) {
+      x = targetX;
+      y = targetY;
+
+      aura.style.filter =
+        (originalFilter === 'none'
+          ? ''
+          : originalFilter + ' ') +
+        'url(#hero-chromatic-repulsion)';
+
+      attached = true;
+    }
+
+    if (!frame) {
+      frame = requestAnimationFrame(animate);
+    }
+  }, { passive: true });
+
+  document.addEventListener('pointerleave', release);
+  window.addEventListener('blur', release);
+  window.addEventListener('scroll', release, {
+    passive: true
+  });
+
+  motion.addEventListener('change', () => {
+    if (!motion.matches) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = 0;
+      strength = targetStrength = 0;
+      attached = false;
+      aura.style.filter = originalInline;
+    }
+  });
+})();
+</script>
+
+<!-- CHROMATIC-REPULSION-END -->
+

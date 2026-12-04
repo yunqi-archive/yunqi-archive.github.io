@@ -1,0 +1,97 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 260 600"
+  preserveAspectRatio="none">
+
+  <defs>
+    <linearGradient id="fade"
+      gradientUnits="userSpaceOnUse"
+      x1="180" y1="0"
+      x2="550" y2="0">
+
+      <stop offset="0%" stop-color="white"/>
+      <stop offset="30%" stop-color="white"
+        stop-opacity=".92"/>
+      <stop offset="55%" stop-color="white"
+        stop-opacity=".65"/>
+      <stop offset="78%" stop-color="white"
+        stop-opacity=".24"/>
+      <stop offset="100%" stop-color="white"
+        stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="brush"
+      x="-30%" y="-50%"
+      width="160%" height="200%">
+
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency=".019 .18"
+        numOctaves="3"
+        seed="19"
+        result="organic"/>
+
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="organic"
+        scale="13"
+        xChannelSelector="R"
+        yChannelSelector="G"
+        result="distorted"/>
+
+      <feGaussianBlur
+        in="distorted"
+        stdDeviation="6"
+        result="softened"/>
+
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency=".75"
+        numOctaves="3"
+        seed="8"
+        result="grain"/>
+
+      <feColorMatrix
+        in="grain"
+        type="matrix"
+        values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          1 0 0 0 0"
+        result="grainAlpha"/>
+
+      <feComponentTransfer
+        in="grainAlpha"
+        result="particles">
+        <feFuncA type="table"
+          tableValues=".35 .55 .86 1 1"/>
+      </feComponentTransfer>
+
+      <feComposite
+        in="softened"
+        in2="particles"
+        operator="in"/>
+    </filter>
+  </defs>
+
+  <g transform="translate(0 600) rotate(-90)">
+    <g fill="url(#fade)" filter="url(#brush)">
+
+      <path d="
+        M184 39
+        Q240 35 310 60
+        L436 63 394 77 514 94
+        460 107 542 132 462 144
+        510 163 414 176 466 194
+        Q314 226 182 214 Z"/>
+
+      <path opacity=".55" d="
+        M190 67
+        Q300 44 417 94
+        L504 122 417 135 469 159
+        Q320 187 185 194 Z"/>
+
+    </g>
+  </g>
+</svg>
