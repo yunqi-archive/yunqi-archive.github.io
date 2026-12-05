@@ -1000,6 +1000,188 @@ const experience = [
     height: 11px;
   }
 
+
+
+  /* ABOUT-MOBILE-HORIZONTAL */
+
+  @media (max-width: 700px) {
+
+    .profile {
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 34%);
+
+      gap: clamp(14px, 5vw, 36px);
+      align-items: center;
+      margin: 58px 0 76px;
+    }
+
+    .portrait-record {
+      grid-column: 2;
+      grid-row: 1;
+      width: 100%;
+      margin: 0;
+    }
+
+    .portrait-record::after {
+      content: "";
+      right: -8px;
+      top: 5px;
+      bottom: 5px;
+      width: 1px;
+      background: #706F69;
+      opacity: 0.48;
+    }
+
+    .statement {
+      grid-column: 1;
+      grid-row: 1;
+      min-width: 0;
+      padding-bottom: 0;
+    }
+
+    .statement h1 {
+      font-size: clamp(12px, 3.6vw, 16px);
+      line-height: 1.65;
+      margin-bottom: 14px;
+    }
+
+    .line {
+      display: inline;
+    }
+
+    .line + .line::before {
+      content: " ";
+    }
+
+    .signature {
+      font-size: 10px;
+    }
+
+    .contact {
+      position: static;
+      margin-top: 20px;
+      font-size: 11px;
+    }
+
+  }
+
+
+
+  /* ABOUT-FLUID-LAYOUT */
+
+  .profile {
+    display: grid;
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, min(34%, 255px));
+
+    gap: clamp(14px, calc(10vw - 20px), 136px);
+
+    align-items: center;
+
+    margin-top: clamp(58px, 7vw, 76px);
+    margin-bottom: clamp(76px, 8vw, 94px);
+  }
+
+  /* Continuous portrait scaling */
+
+  .portrait-record {
+    grid-column: 2;
+    grid-row: 1;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 255px;
+
+    margin: 0;
+    align-self: center;
+  }
+
+  .portrait {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: contain;
+  }
+
+  .portrait-record::after {
+    content: "";
+    position: absolute;
+
+    right: clamp(-16px, -1.4vw, -8px);
+    top: clamp(5px, 0.7vw, 8px);
+    bottom: clamp(5px, 0.7vw, 8px);
+
+    width: 1px;
+    background: #706F69;
+    opacity: 0.48;
+
+    pointer-events: none;
+  }
+
+  /* Continuous statement layout */
+
+  .statement {
+    grid-column: 1;
+    grid-row: 1;
+
+    min-width: 0;
+    max-width: 100%;
+
+    align-self: stretch;
+
+    display: grid;
+    grid-template-rows:
+      minmax(0, 1fr)
+      auto
+      auto
+      minmax(0, 1fr)
+      auto;
+
+    padding: 0 0 clamp(0px, calc(5vw - 20px), 32px);
+  }
+
+  .statement h1 {
+    grid-row: 2;
+
+    font-size: clamp(12px, calc(9px + 1vw), 18px);
+    font-weight: 200;
+    line-height: 1.65;
+
+    color: #514E49;
+
+    margin-bottom: clamp(12px, 1.6vw, 18px);
+  }
+
+  /* Preserve intentional line breaks */
+
+  .statement .line {
+    display: block;
+  }
+
+  .statement .line + .line::before {
+    content: none;
+  }
+
+  .signature {
+    grid-row: 3;
+    font-size: 10px;
+  }
+
+  .contact {
+    grid-row: 5;
+
+    position: static;
+    justify-self: start;
+    align-self: end;
+
+    margin-top: clamp(10px, 2.5vw, 20px);
+
+    font-size: 11px;
+  }
+
 </style>
 
 <script is:inline>
