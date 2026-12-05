@@ -24,6 +24,28 @@
     #violet-ink { display: none; }
     :global(.playful) { touch-action: auto; user-select: auto; -webkit-user-select: auto; }
   }
+
+
+  /* SCENT-HIT-AREA-REFINEMENT */
+
+  :global(.statement h1 .playful) {
+    position: relative;
+  }
+
+  :global(.statement h1 .playful::after) {
+    content: "";
+    position: absolute;
+    inset: -0.65em -2px;
+    background: transparent;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.statement h1 .playful::after) {
+      content: none;
+    }
+  }
+
 </style>
 
 <script is:inline>
@@ -59,7 +81,14 @@ const mauveStamps=makeStamps([[168,111,151],[216,180,202]]);
 function bounds(){const a=header.getBoundingClientRect(),b=edu.getBoundingClientRect(),p=page.getBoundingClientRect(),r=word.getBoundingClientRect();field={top:a.bottom,bottom:b.top,left:Math.max(0,p.left),right:Math.min(w,p.right),cx:(r.left+r.right)/2,cy:(r.top+r.bottom)/2};}
 function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);bounds();clear()}
 function clear(){points=[];dust=[];active=false;last=null;prev=null;touch=null;travel=0;ctx.clearRect(0,0,w,h)}
-function hit(p){const r=word.getBoundingClientRect();return p.x>=r.left-2&&p.x<=r.right+2&&p.y>=r.top-3&&p.y<=r.bottom+3}
+function hit(p){
+  const r=word.getBoundingClientRect();
+  const pad=parseFloat(getComputedStyle(word).fontSize)*0.65;
+  return p.x>=r.left-2
+    && p.x<=r.right+2
+    && p.y>=r.top-pad
+    && p.y<=r.bottom+pad;
+}
 function cross(a,b){if(!a)return hit(b)?b:null;let n=Math.max(1,Math.min(500,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/2)));for(let i=0;i<=n;i++){let t=i/n,p={x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)};if(hit(p))return p}return null}
 function strength(x,y){const f=field;
  if(soft){
