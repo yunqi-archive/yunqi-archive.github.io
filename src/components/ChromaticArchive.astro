@@ -1,0 +1,171 @@
+---
+// Each JSON file is one collectible. Numeric filenames preserve collection order.
+const files = import.meta.glob('../data/palettes/*.json', { eager: true, import: 'default' });
+const palettes = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).map(([path, p]) => {
+  if (!p || typeof p.name !== 'string' || !Array.isArray(p.colors) || p.colors.length < 2 || !p.colors.every(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) || !Array.isArray(p.tags) || !p.tags.every(t => typeof t === 'string')) {
+    throw new Error(`Invalid palette: ${path}`);
+  }
+  return p;
+});
+---
+<section id="chromatic-archive" aria-label="Chromatic Archive" data-palettes={JSON.stringify(palettes)}><h2 class="heading">Archive <span>Color studies</span></h2><div class="archive-layout"><div class="archive-browse"><div class="stage" id="ca-stage" aria-label="Drag to browse color folders"><div class="deck" id="ca-deck"></div></div><div class="controls"><span id="ca-counter">07 / 13</span><div class="arrows"><button type="button" id="ca-prev" aria-label="Previous palette">←</button><button type="button" id="ca-next" aria-label="Next palette">→</button></div><button type="button" id="ca-reveal">Reveal palette</button></div><p class="hint" id="ca-hint">Choose by feeling, not by color.</p></div><div class="detail" id="ca-detail" hidden><div><h2 class="name" id="ca-name"></h2><div class="tags" id="ca-tags"></div><div class="swatches" id="ca-swatches"></div><div class="detail-actions"><button type="button" id="ca-copyHex">Copy HEX</button><button type="button" id="ca-close">Close folder</button></div></div><div><pre id="ca-css"></pre><div class="detail-actions"><button type="button" id="ca-copyCss">Copy CSS</button></div><div class="status" id="ca-status" aria-live="polite"></div></div></div></div></section>
+<style is:global>
+#chromatic-archive *{box-sizing:border-box}
+#chromatic-archive button{font:inherit;color:inherit;cursor:pointer}
+#chromatic-archive button:focus-visible{outline:1px solid #827399;outline-offset:5px}
+#chromatic-archive .heading{margin-top:85px;padding-bottom:13px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+#chromatic-archive .heading span{float:right;color:#89847d;font-size:10px}
+#chromatic-archive .stage{position:relative;min-height:410px;isolation:isolate;overflow:hidden;touch-action:pan-y;user-select:none;cursor:grab;perspective:1100px}
+#chromatic-archive .stage.dragging{cursor:grabbing}
+#chromatic-archive .deck{position:absolute;inset:0;pointer-events:none}
+#chromatic-archive .folder{position:absolute;left:50%;top:49%;width:clamp(102px,19vw,172px);aspect-ratio:.72;border:0;padding:0;background:none;transform-origin:center;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.75,.2,1),opacity .4s;pointer-events:auto;cursor:pointer;outline-offset:8px}
+#chromatic-archive .folder:focus-visible{outline:1px dashed #827399}
+#chromatic-archive .stage.dragging .folder{transition:none}
+#chromatic-archive .folder .insert,#chromatic-archive .folder .back,#chromatic-archive .folder .cover{position:absolute;inset:0;border-radius:3px}
+#chromatic-archive .back{background:#e9e4db;clip-path:polygon(0 0,34% 0,45% 8%,100% 8%,100% 100%,0 100%);box-shadow:0 5px 18px #48413a12}
+#chromatic-archive .cover{clip-path:polygon(0 8%,34% 8%,44% 15%,100% 15%,100% 100%,0 100%);overflow:hidden;background:#eee9df;box-shadow:inset 0 0 0 1px #fff8}
+#chromatic-archive .bloom{position:absolute;inset:-18%;filter:blur(17px);transform:scale(1.09);opacity:.79}
+#chromatic-archive .veil{position:absolute;inset:0;background:linear-gradient(126deg,#fff9 0%,#faf7ee19 43%,#ede7dc77 100%);box-shadow:inset 0 0 0 1px #fff9}
+#chromatic-archive .grain{position:absolute;inset:0;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+#chromatic-archive .insert{inset:7% 5% 4%!important;background:#fffdf8;padding:5%;box-shadow:0 6px 20px #3c342021;transition:transform .68s cubic-bezier(.2,.8,.2,1),opacity .35s;opacity:0;display:flex;flex-direction:column;gap:0}
+#chromatic-archive .insert i{flex:1;display:block}
+#chromatic-archive .folder.open .insert{opacity:1;transform:translateY(-58%) rotate(-2deg)}
+#chromatic-archive .folder.open .cover{box-shadow:inset 0 0 0 1px #fff9}
+#chromatic-archive .folder .seam{position:absolute;left:0;right:0;bottom:4%;height:1px;background:#ffffff62}
+#chromatic-archive .controls{display:flex;align-items:center;justify-content:space-between;margin-top:-5px;position:relative;font-size:10px;color:#807c76}
+#chromatic-archive .controls button,#chromatic-archive .detail button{border:0;background:none;padding:8px 4px;min-height:32px;font-size:11px}
+#chromatic-archive .controls button:disabled{opacity:.3;cursor:default}
+#chromatic-archive .controls .arrows{display:flex;gap:16px;align-items:center}
+#chromatic-archive .hint{font-size:11px;color:#807c76;text-align:center;margin:25px 0 0;letter-spacing:.01em}
+#chromatic-archive .detail{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;margin:35px auto 0;padding-top:22px;border-top:1px solid var(--line);animation:ca-appear .4s both}
+#chromatic-archive .detail[hidden]{display:none}
+#chromatic-archive .name{font-size:15px;margin:0 0 14px;font-weight:300}
+#chromatic-archive .swatches{display:flex;gap:0;min-width:0}
+#chromatic-archive .swatch{flex:1;min-width:0;display:grid;grid-template-rows:65px auto;gap:7px;padding:0!important;text-align:center;font-size:10px!important}
+#chromatic-archive .swatch i{display:block;width:100%}
+#chromatic-archive .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+#chromatic-archive .tags span{font-size:10px;border:1px solid #d8d2c8;border-radius:2px;padding:4px 7px;color:var(--muted)}
+#chromatic-archive pre{margin:0;font:10px/1.8 ui-monospace,SFMono-Regular,monospace;white-space:pre-wrap;color:var(--muted)}
+#chromatic-archive .detail-actions{display:flex;justify-content:space-between;gap:10px;margin-top:9px}
+#chromatic-archive .detail-actions button{text-decoration:underline;text-underline-offset:4px}
+#chromatic-archive .status{font-size:10px;color:var(--muted);min-height:15px;margin-top:7px}
+@keyframes ca-appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media (max-width:550px){#chromatic-archive .heading{margin-top:56px}
+#chromatic-archive .stage{min-height:300px}
+#chromatic-archive .folder{width:clamp(100px,30vw,145px)}
+#chromatic-archive .detail{grid-template-columns:1fr;gap:20px}
+#chromatic-archive .swatch{grid-template-rows:56px auto}
+#chromatic-archive .controls{font-size:9px}
+#chromatic-archive .hint{font-size:10px}}
+@media (prefers-reduced-motion:reduce){#chromatic-archive *,#chromatic-archive *::before,#chromatic-archive *::after{transition:none!important;animation:none!important}}
+#chromatic-archive .stage{height:clamp(300px,49vw,460px);min-height:0;perspective:none;overflow:hidden}
+#chromatic-archive .folder{width:clamp(100px,19vw,150px);aspect-ratio:1;transform-style:flat;isolation:isolate;transition:transform .55s cubic-bezier(.22,.8,.22,1),opacity .35s;filter:drop-shadow(2px 3px 2px #40382f10);}
+#chromatic-archive .folder .back,#chromatic-archive .folder .cover,#chromatic-archive .folder .insert{border-radius:3px}
+#chromatic-archive .back{background:#d9d4cb;clip-path:none;transform:translate(-2px,-2px);box-shadow:none}
+#chromatic-archive .cover{clip-path:none;background:#f4f0e7;box-shadow:inset 0 0 0 1px #ffffff80;z-index:2}
+#chromatic-archive .bloom{inset:-13%;filter:blur(13px);opacity:.88}
+#chromatic-archive .veil{background:linear-gradient(115deg,#fff5,#f9f6ee14 42%,#f9f6ee66);box-shadow:inset 0 0 0 1px #fff9,inset 2px 0 1px #ffffff58}
+#chromatic-archive .grain{opacity:.18}
+#chromatic-archive .insert{z-index:1;opacity:0;transform:translateY(0);padding:5%;inset:4% 5% 4%!important;background:#fffdf8}
+#chromatic-archive .folder.open .insert{transform:translateY(-73%);opacity:1}
+#chromatic-archive .folder .seam{bottom:2%;opacity:.6}
+#chromatic-archive .folder:focus-visible{outline:1px solid #827399}
+#chromatic-archive .hint{margin-top:20px}
+#chromatic-archive .controls{margin-top:0}
+#chromatic-archive .heading{margin-top:58px}
+#chromatic-archive .detail{margin-top:24px}
+#chromatic-archive .detail .swatch span{overflow-wrap:anywhere}
+#chromatic-archive .detail .swatch{font-size:9px!important}
+@media (max-width:550px){#chromatic-archive .stage{height:310px}
+#chromatic-archive .folder{width:96px}
+#chromatic-archive .heading{margin-top:48px}}
+#chromatic-archive { --ink:#514e49; --muted:#706f69; --line:#d5d1c9; color:var(--ink); min-width:0; font-weight:300; }
+#chromatic-archive .heading { margin:0; font-weight:300; }
+#chromatic-archive .detail { min-width:0; }
+#chromatic-archive .folder { -webkit-tap-highlight-color:transparent; }
+#chromatic-archive button:focus-visible { outline:1px solid #827399; outline-offset:5px; }
+#chromatic-archive .stage { max-width:100%; }
+
+
+
+/* ARCHIVE-SIDE-BY-SIDE */
+
+#chromatic-archive .archive-layout {
+  display: grid;
+  grid-template-columns:
+    minmax(0,65fr)
+    minmax(0,35fr);
+  gap: clamp(14px,3vw,48px);
+  align-items: start;
+  padding-top: 24px;
+}
+
+#chromatic-archive .archive-browse {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+#chromatic-archive .stage {
+  height: clamp(185px,58cqw,365px);
+  min-height: 0;
+}
+
+#chromatic-archive .folder {
+  width: clamp(52px,20cqw,118px);
+}
+
+#chromatic-archive .controls .arrows {
+  gap: clamp(2px,2cqw,16px);
+}
+
+#chromatic-archive .detail {
+  grid-template-columns: minmax(0,1fr);
+  align-self: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+#chromatic-archive .detail > div {
+  min-width: 0;
+}
+
+#chromatic-archive .swatches {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit,minmax(min(100%,52px),1fr));
+  gap: 8px 0;
+}
+
+#chromatic-archive .detail-actions {
+  flex-wrap: wrap;
+}
+
+#chromatic-archive pre {
+  overflow-wrap: anywhere;
+}
+
+</style>
+<script is:inline>
+(() => {
+
+const root=document.getElementById('chromatic-archive');
+if(!root || root.dataset.ready) return;
+root.dataset.ready='1';
+const palettes=JSON.parse(root.dataset.palettes || '[]');
+if(!palettes.length){root.hidden=true;return;}
+const $=id=>root.querySelector('#ca-'+id),stage=$('stage'),deck=$('deck'),detail=$('detail');let active=Math.floor(palettes.length/2),pos=active,opened=false,drag=null,ignoreClick=false,lastWheel=0,mode='A',hovered=-1;stage.dataset.mode=mode;
+const cards=palettes.map((p,i)=>{let b=document.createElement('button');b.className='folder';b.type='button';b.setAttribute('aria-label',`Color folder ${i+1}`);let gradient=`radial-gradient(ellipse at 15% 8%, ${p.colors[0]} 0%, transparent 64%), radial-gradient(ellipse at 90% 22%, ${p.colors[1] || p.colors[0]} 0%, transparent 55%), radial-gradient(ellipse at 33% 88%, ${p.colors[2] || p.colors[p.colors.length-1]} 0%, transparent 57%), linear-gradient(140deg,${p.colors.join(',')})`;b.innerHTML=`<span class="back"></span><span class="insert">${p.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="cover"><span class="bloom" style="background:${gradient}"></span><span class="veil"></span><span class="grain"></span><span class="seam"></span></span>`;b.addEventListener('click',()=>{if(ignoreClick)return;if(i===active){toggle();}else{select(i);open();}});b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!drag){hovered=i;render()}});b.addEventListener('pointerleave',()=>{if(hovered===i){hovered=-1;render()}});deck.append(b);return b});
+function spacing(){let w=stage.clientWidth;return Math.min(33,w*.085)}
+function render(){let w=stage.clientWidth,step=spacing(),mobile=w<500;const slope=mode==='A'?.46:mode==='B'?.22:.36;const skew=mode==='A'?-0.48:mode==='B'?-0.23:-0.43;const face=mode==='B'?.86:.76;const center=pos;cards.forEach((b,i)=>{let d=i-center,a=Math.abs(d), selected=i===active;let x=d*step,y=d*step*slope+(opened?20:0);const lift=opened&&selected?-7:!opened&&hovered===i&&!drag?-18:0;const scale=1+Math.max(-.12,Math.min(.12,d*.018));b.style.transform=`translate(-50%,-50%) translate(${x}px,${y+lift}px) matrix(${face},${skew},-.065,1,0,0) scale(${scale})`;b.style.zIndex=String(opened&&selected?100:i+10);b.style.opacity=String(Math.max(0,1-Math.max(0,a-(mobile?2.7:5.5))*.4));b.style.pointerEvents=a>(mobile?4.6:8)?'none':'auto';b.tabIndex=selected?0:-1;b.classList.toggle('open',opened&&selected);b.setAttribute('aria-expanded',String(opened&&selected))});$('counter').textContent=`${String(active+1).padStart(2,'0')} / ${String(palettes.length).padStart(2,'0')}`;$('prev').disabled=active===0;$('next').disabled=active===palettes.length-1;$('reveal').textContent=opened?'Close folder':'Reveal palette';$('hint').textContent=opened?'A palette, revealed.':'Drag to browse · click to pull a sleeve.';}
+function select(i){opened=false;detail.hidden=true;active=Math.max(0,Math.min(palettes.length-1,i));pos=active;render()}
+function cssText(){return `:root {\n${palettes[active].colors.map((c,i)=>`  --color-${i+1}: ${c};`).join('\n')}\n}`}
+function open(){opened=true;const p=palettes[active];$('name').textContent=p.name;$('tags').replaceChildren(...p.tags.map(t=>Object.assign(document.createElement('span'),{textContent:t})));$('css').textContent=cssText();$('swatches').replaceChildren(...p.colors.map(c=>{let b=document.createElement('button');b.className='swatch';b.innerHTML=`<i style="background:${c}"></i><span>${c}</span>`;b.setAttribute('aria-label',`Copy ${c}`);b.onclick=()=>copy(c);return b}));$('status').textContent='';detail.hidden=false;render()}
+function toggle(){opened?select(active):open()}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){let ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();let ok=document.execCommand('copy');ta.remove();if(!ok){$('status').textContent='Select the values to copy manually.';return}}$('status').textContent='Copied.'}
+$('prev').onclick=()=>select(active-1);$('next').onclick=()=>select(active+1);$('reveal').onclick=toggle;$('close').onclick=()=>select(active);$('copyHex').onclick=()=>copy(palettes[active].colors.join(', '));$('copyCss').onclick=()=>copy(cssText());
+stage.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,start:pos,id:e.pointerId,moved:false};ignoreClick=false});stage.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved){if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(dy))return;drag.moved=true;stage.setPointerCapture(e.pointerId);stage.classList.add('dragging');opened=false;detail.hidden=true}let step=spacing();pos=Math.max(0,Math.min(palettes.length-1,drag.start-dx/step));active=Math.round(pos);render()});function end(){if(!drag)return;ignoreClick=drag.moved;drag=null;stage.classList.remove('dragging');pos=active;render();setTimeout(()=>ignoreClick=false,100)}stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);stage.addEventListener('lostpointercapture',end);stage.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<Math.abs(e.deltaY)&&!e.shiftKey)return;e.preventDefault();let n=performance.now();if(n-lastWheel<140)return;lastWheel=n;select(active+Math.sign(e.deltaX||e.deltaY))},{passive:false});stage.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(active+(e.key==='ArrowRight'?1:-1));cards[active].focus()}else if(e.key==='Escape')select(active)});new ResizeObserver(render).observe(stage);render();
+
+})();
+</script>
