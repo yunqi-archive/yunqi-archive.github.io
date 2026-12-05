@@ -977,7 +977,7 @@ const experience = [
 
   .playful,
   .playful:hover {
-    color: #A184B5;
+    color: #C9872F;
     cursor: inherit;
     transition: none;
   }
@@ -1081,8 +1081,8 @@ const experience = [
 
     align-items: center;
 
-    margin-top: clamp(58px, 7vw, 76px);
-    margin-bottom: clamp(76px, 8vw, 94px);
+    margin-top: clamp(100px, 12vw, 136px);
+    margin-bottom: clamp(114px, 12vw, 140px);
   }
 
   /* Continuous portrait scaling */
@@ -1111,8 +1111,8 @@ const experience = [
     position: absolute;
 
     right: clamp(-16px, -1.4vw, -8px);
-    top: clamp(5px, 0.7vw, 8px);
-    bottom: clamp(5px, 0.7vw, 8px);
+    top: calc(-1 * clamp(38px, 4.5vw, 56px));
+    bottom: calc(-1 * clamp(6px, 0.85vw, 10px));
 
     width: 1px;
     background: #706F69;
@@ -1180,6 +1180,27 @@ const experience = [
     margin-top: clamp(10px, 2.5vw, 20px);
 
     font-size: 11px;
+  }
+
+
+
+  /* ABOUT-CLEAN-LINES */
+
+  .contact[data-copy-confirmed] .contact-label {
+    text-decoration: none;
+  }
+
+  .entry + .entry {
+    border-top-color: transparent;
+  }
+
+
+  /* PORTRAIT-NATURAL-RATIO */
+
+  .portrait {
+    aspect-ratio: auto;
+    height: auto;
+    object-fit: contain;
   }
 
 </style>
@@ -1278,4 +1299,29 @@ const experience = [
 
 })();
 
+</script>
+
+
+<script is:inline>
+  (() => {
+    const contact = document.querySelector(".contact");
+    const label = contact?.querySelector(".contact-label");
+
+    if (!contact || !label) return;
+
+    const sync = () => {
+      contact.toggleAttribute(
+        "data-copy-confirmed",
+        /copied/i.test(label.textContent || "")
+      );
+    };
+
+    new MutationObserver(sync).observe(label, {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+
+    sync();
+  })();
 </script>
