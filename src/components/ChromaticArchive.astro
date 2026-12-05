@@ -8,7 +8,7 @@ const palettes = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).ma
   return p;
 });
 ---
-<section id="chromatic-archive" aria-label="Chromatic Archive" data-palettes={JSON.stringify(palettes)}><h2 class="heading">Archive <span>Color studies</span></h2><div class="archive-layout"><div class="archive-browse"><div class="stage" id="ca-stage" aria-label="Drag to browse color folders"><div class="deck" id="ca-deck"></div></div><div class="controls"><span id="ca-counter">07 / 13</span><div class="arrows"><button type="button" id="ca-prev" aria-label="Previous palette">←</button><button type="button" id="ca-next" aria-label="Next palette">→</button></div><button type="button" id="ca-reveal">Reveal palette</button></div><p class="hint" id="ca-hint">Choose by feeling, not by color.</p></div><div class="detail" id="ca-detail" hidden><div><h2 class="name" id="ca-name"></h2><div class="tags" id="ca-tags"></div><div class="swatches" id="ca-swatches"></div><div class="detail-actions"><button type="button" id="ca-copyHex">Copy HEX</button><button type="button" id="ca-close">Close folder</button></div></div><div><pre id="ca-css"></pre><div class="detail-actions"><button type="button" id="ca-copyCss">Copy CSS</button></div><div class="status" id="ca-status" aria-live="polite"></div></div></div></div></section>
+<section id="chromatic-archive" aria-label="Chromatic Archive" data-palettes={JSON.stringify(palettes)}><h2 class="heading">Color Archive <span>A personal collection</span></h2><div class="archive-layout"><div class="archive-browse"><div class="stage" id="ca-stage" aria-label="Drag to browse color folders"><div class="deck" id="ca-deck"></div></div><div class="controls"><span id="ca-counter">07 / 13</span><div class="arrows"><button type="button" id="ca-prev" aria-label="Previous palette">←</button><button type="button" id="ca-next" aria-label="Next palette">→</button></div><button type="button" id="ca-reveal">Reveal palette</button></div><p class="hint" id="ca-hint">Choose by feeling, not by color.</p></div><div class="detail" id="ca-detail" hidden><div><h2 class="name" id="ca-name"></h2><div class="tags" id="ca-tags"></div><div class="swatches" id="ca-swatches"></div><div class="detail-actions"><button type="button" id="ca-copyHex">Copy HEX</button><button type="button" id="ca-close">Close folder</button></div></div><div><pre id="ca-css"></pre><div class="detail-actions"><button type="button" id="ca-copyCss">Copy CSS</button></div><div class="status" id="ca-status" aria-live="polite"></div></div></div></div></section>
 <style is:global>
 #chromatic-archive *{box-sizing:border-box}
 #chromatic-archive button{font:inherit;color:inherit;cursor:pointer}
@@ -144,6 +144,25 @@ const palettes = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).ma
 
 #chromatic-archive pre {
   overflow-wrap: anywhere;
+}
+
+
+
+/* ARCHIVE-HEADING-CONSISTENCY */
+
+#chromatic-archive .heading {
+  font-size: 12px;
+  font-weight: 300;
+  color: #706F69;
+}
+
+
+
+/* ARCHIVE-SUBTITLE-SIZING */
+
+#chromatic-archive .heading span {
+  font-size: 11.5px;
+  font-weight: 300;
 }
 
 </style>
