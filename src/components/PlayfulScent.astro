@@ -1,0 +1,124 @@
+
+<canvas id="violet-ink" aria-hidden="true"></canvas>
+
+<style>
+  #violet-ink {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+  :global(.playful) {
+    display: inline-block;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  :global(.statement .playful.is-active),
+  :global(.statement .playful:focus-visible) {
+    color: #A184B5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #violet-ink { display: none; }
+    :global(.playful) { touch-action: auto; user-select: auto; -webkit-user-select: auto; }
+  }
+</style>
+
+<script is:inline>
+(()=>{
+const canvas=document.querySelector('#violet-ink'),word=document.querySelector('.playful'),header=document.querySelector('.about-header'),edu=document.querySelector('.details');
+if(!canvas||!word||!header||!edu)return;
+const ctx=canvas.getContext('2d'),page=header.parentElement;
+if(!ctx)return;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const LIFE=1500, FAST=280, GAP=170, STEP=4.4;
+const mode='R', soft=true, chromatic=true;
+let w,h,dpr,field,points=[],dust=[],active=false,last=null,prev=null,lastMove=0,touch=null,raf=0,serial=0,travel=0;
+const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)),mix=(a,b,t)=>a+(b-a)*t, smooth=t=>{t=clamp(t);return t*t*(3-2*t)},rnd=(a,b)=>mix(a,b,Math.random());
+function hash(x,y,s){const k=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return k-Math.floor(k)}
+function noise(x,y,s){let ix=Math.floor(x),iy=Math.floor(y),u=smooth(x-ix),v=smooth(y-iy);return mix(mix(hash(ix,iy,s),hash(ix+1,iy,s),u),mix(hash(ix,iy+1,s),hash(ix+1,iy+1,s),u),v)}
+// Pre-render irregular translucent pigment clouds; edges fade to zero.
+function makeStamps(palette){return Array.from({length:10},(_,seed)=>{
+ const c=document.createElement('canvas');c.width=140;c.height=112;const g=c.getContext('2d'),im=g.createImageData(c.width,c.height);
+ for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){
+  const x=(i-70)/70,y=(j-56)/56,n=noise(x*3.8+9,y*4.6+9,seed),m=noise(x*11+21,y*12+21,seed+8),grain=hash(i,j,seed+71);
+  const yy=y-.17*Math.sin(x*3+seed)-.14*(n-.5),r=Math.hypot(x,yy*(1.12+.27*n));
+  const envelope=Math.pow(clamp(1-r),1.6)*smooth((1-Math.abs(x))/.17)*smooth((1-Math.abs(y))/.18);
+  const vein=Math.exp(-Math.pow((yy+.12*Math.sin(x*5+seed))/.26,2));
+  const density=envelope*(.3+.7*n)*(.45+.55*m)*(.33+.67*vein)*(.55+.45*grain);
+  const tint=clamp(.2+.7*n+.1*m),idx=(j*c.width+i)*4;
+  im.data[idx]=mix(palette[0][0],palette[1][0],tint);im.data[idx+1]=mix(palette[0][1],palette[1][1],tint);im.data[idx+2]=mix(palette[0][2],palette[1][2],tint);im.data[idx+3]=Math.round(255*clamp(density*1.4));
+ }g.putImageData(im,0,0);return c;
+});}
+const stamps=makeStamps([[116,77,153],[198,166,214]]);
+const violetStamps=makeStamps([[126,83,150],[177,143,195]]);
+const blueStamps=makeStamps([[118,130,176],[194,196,223]]);
+const mauveStamps=makeStamps([[168,111,151],[216,180,202]]);
+function bounds(){const a=header.getBoundingClientRect(),b=edu.getBoundingClientRect(),p=page.getBoundingClientRect(),r=word.getBoundingClientRect();field={top:a.bottom,bottom:b.top,left:Math.max(0,p.left),right:Math.min(w,p.right),cx:(r.left+r.right)/2,cy:(r.top+r.bottom)/2};}
+function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);bounds();clear()}
+function clear(){points=[];dust=[];active=false;last=null;prev=null;touch=null;travel=0;ctx.clearRect(0,0,w,h)}
+function hit(p){const r=word.getBoundingClientRect();return p.x>=r.left-2&&p.x<=r.right+2&&p.y>=r.top-3&&p.y<=r.bottom+3}
+function cross(a,b){if(!a)return hit(b)?b:null;let n=Math.max(1,Math.min(500,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/2)));for(let i=0;i<=n;i++){let t=i/n,p={x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)};if(hit(p))return p}return null}
+function strength(x,y){const f=field;
+ if(soft){
+  // A finite perfume source, not a rectangular interaction region.
+  // Header and education estimate directional diffusion distances only.
+  const span=Math.max(160,f.bottom-f.top),dy=y-f.cy;
+  const reach=Math.max(65,dy<0?f.cy-f.top:f.bottom-f.cy);
+  const horizontalReach=Math.max(200, (f.right-f.left)*.56);
+  const vertical=Math.abs(dy)/reach, horizontal=(x-f.cx)/horizontalReach;
+  const distanceLoss=7.2*vertical*vertical+1.7*horizontal*horizontal;
+  const reserveLoss=travel/Math.max(330,span*1.05);
+  return Math.exp(-distanceLoss-reserveLoss);
+ }
+ const span=Math.max(1,f.bottom-f.top),fade=Math.min(120,span*.24),edge=smooth((y-f.top)/fade)*smooth((f.bottom-y)/fade)*smooth((x-f.left)/64)*smooth((f.right-x)/64);const dx=(x-f.cx)/Math.max(210,(f.right-f.left)*.48),dy=(y-f.cy)/Math.max(150,span*.54);return edge*Math.exp(-.72*(dx*dx+dy*dy))}
+function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
+function stop(now){active=false;last=null;touch=null;for(const p of [...points,...dust])if(p.fast==null)p.fast=now;schedule()}
+function start(p,now){active=true;last=p;lastMove=now;serial++;travel=0;emit(p.x,p.y,0,now)}
+function emit(x,y,angle,now){const s=strength(x,y);if(s<=(soft?1e-7:.002))return;const phase=travel*.035+serial*1.8;
+ points.push({x,y,angle,birth:now,phase,serial,seed:Math.floor(rnd(0,stamps.length)),fast:null,s});
+ const baseCount=mode==='R'?11:mode==='A'?8:mode==='B'?3:5;
+ const density=soft?Math.pow(s,.28):1, expected=baseCount*density;
+ const count=Math.floor(expected)+(Math.random()<expected%1?1:0);
+ for(let i=0;i<count;i++){
+  const n=rnd(-1,1),off=n*(mode==='R'?11:mode==='A'?12:mode==='B'?16:10),along=rnd(-4,4),nx=-Math.sin(angle),ny=Math.cos(angle),u=Math.random();
+  const radius=mode==='R'?(u<.045?rnd(.65,1):rnd(.20,.57)):mode==='A'?(u<.13?rnd(1,1.8):rnd(.25,.85)):mode==='B'?rnd(.22,.68):(u<.15?rnd(.8,1.4):rnd(.25,.8));
+  dust.push({x:x+nx*off+Math.cos(angle)*along,y:y+ny*off+Math.sin(angle)*along,vx:nx*n*rnd(5,18)+rnd(-5,5),vy:ny*n*rnd(5,18)-rnd(4,19),radius,alpha:mode==='R'?rnd(.14,.57):rnd(.22,.78),birth:now,fast:null,s,phase:rnd(0,6.28),tone:Math.abs(n)<.40?'violet':Math.random()<.73?'blue':'mauve',color:mode==='R'?(Math.random()<.45?'#BCA6CE':Math.random()<.65?'#A184B5':'#9476AB'):(Math.random()<.35?'#BDA2D0':Math.random()<.4?'#9875B1':'#826098')});
+ }
+ if(points.length>260)points.splice(0,points.length-260);if(dust.length>1600)dust.splice(0,dust.length-1600);schedule();
+}
+function trail(p,now){if(!last)return;const d=Math.hypot(p.x-last.x,p.y-last.y);if(d<STEP)return;const a=last,angle=Math.atan2(p.y-a.y,p.x-a.x),n=Math.min(240,Math.ceil(d/STEP));for(let i=1;i<=n;i++){let t=i/n;travel+=d/n;emit(mix(a.x,p.x,t),mix(a.y,p.y,t),angle,now)}last=p}
+function alpha(p,now){let t=clamp((now-p.birth)/LIFE);return Math.pow(1-t,1.65)*(p.fast==null?1:1-smooth((now-p.fast)/FAST))}
+function pose(p,now){const t=clamp((now-p.birth)/LIFE),curl=Math.sin(p.phase+t*2.8)*t*(mode==='B'?17:10);return {x:p.x-Math.sin(p.angle)*curl,y:p.y+Math.cos(p.angle)*curl-t*(mode==='B'?17:9),t}}
+function draw(now){raf=0;ctx.clearRect(0,0,w,h);points=points.filter(p=>alpha(p,now)>.003);dust=dust.filter(p=>alpha(p,now)>.003);
+ for(const p of points){const q=pose(p,now),a=alpha(p,now)*Math.sqrt(p.s),wave=Math.sin(p.phase);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(p.angle+.28*wave);
+  // Outer diffusion cloud and compact inner density core, different scales per study.
+  const width=(mode==='R'?23:mode==='A'?24:mode==='B'?40:28)+q.t*(mode==='B'?28:18)+6*wave;
+  ctx.globalAlpha=a*(mode==='R'?.13:mode==='A'?.30:mode==='B'?.48:.58);ctx.drawImage(chromatic?(wave>.35?mauveStamps:blueStamps)[p.seed]:stamps[p.seed],-width*.7,-width*.62,width*1.4,width*1.24);
+  const inner=(mode==='R'?8:mode==='A'?10:mode==='B'?13:15)+q.t*6+3*wave;
+  ctx.globalAlpha=a*(mode==='R'?.12:mode==='A'?.27:mode==='B'?.24:.72);ctx.drawImage((chromatic?violetStamps:stamps)[(p.seed+3)%stamps.length],-inner*.9,-inner*.46,inner*1.8,inner*.92);ctx.restore();
+ }
+ // Sparse curved filaments, never a solid neon stroke.
+ if(mode!=='A'&&mode!=='R')for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i];if(a.serial!==b.serial||Math.hypot(a.x-b.x,a.y-b.y)>18)continue;
+  const p=pose(a,now),q=pose(b,now),op=Math.min(alpha(a,now),alpha(b,now))*Math.sqrt(Math.min(a.s,b.s));
+  for(let k=0;k<(mode==='B'?2:3);k++){let offset=(k-(mode==='B'?.5:1))*(mode==='B'?8:3),s1=offset+Math.sin(a.phase*.68+k*2)* (mode==='B'?7:3),s2=offset+Math.sin(b.phase*.68+k*2)*(mode==='B'?7:3),fade=.28+.72*Math.pow(.5+.5*Math.sin(a.phase*.45+k*2.2),2);ctx.globalAlpha=op*fade*(mode==='B'?.16:.22);ctx.strokeStyle=k===0?'#AA87BF':'#8963A3';ctx.lineWidth=mode==='B'?.55:.48;ctx.beginPath();ctx.moveTo(p.x-Math.sin(a.angle)*s1,p.y+Math.cos(a.angle)*s1);ctx.lineTo(q.x-Math.sin(b.angle)*s2,q.y+Math.cos(b.angle)*s2);ctx.stroke()}
+ }
+ // Airborne dust is individually advected, with non-uniform size and opacity.
+ for(const p of dust){const t=clamp((now-p.birth)/LIFE),a=alpha(p,now)*p.alpha*Math.sqrt(p.s),x=p.x+p.vx*t+Math.sin(p.phase+t*3.3)*t*3.5,y=p.y+p.vy*t+Math.cos(p.phase+t*2)*t*3;ctx.globalAlpha=a*(mode==='R'?.68:mode==='A'?.92:mode==='B'?.48:.7);ctx.fillStyle=chromatic?({violet:'#9872B0',blue:'#9DA5CC',mauve:'#C29AB9'}[p.tone]):p.color;ctx.beginPath();ctx.ellipse(x,y,p.radius*(1+.28*t),p.radius*(.65+.25*Math.sin(p.phase)),p.phase,0,Math.PI*2);ctx.fill()}
+ ctx.globalAlpha=1;
+ // Soft spatial envelope applies to the entire rendered layer, including drifting edges.
+ if(!soft){const f=field,span=Math.max(1,f.bottom-f.top),fade=Math.min(120,span*.24);ctx.globalCompositeOperation='destination-in';
+ let g=ctx.createLinearGradient(0,f.top,0,f.bottom);for(let i=0;i<=40;i++){let u=i/40,y=u*span;g.addColorStop(u,`rgba(0,0,0,${smooth(y/fade)*smooth((span-y)/fade)})`)}ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ let gx=ctx.createLinearGradient(f.left,0,f.right,0),width=Math.max(1,f.right-f.left);for(let i=0;i<=40;i++){let u=i/40,x=u*width;gx.addColorStop(u,`rgba(0,0,0,${smooth(x/64)*smooth((width-x)/64)})`)}ctx.fillStyle=gx;ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';}
+ if(points.length||dust.length)schedule();
+}
+function move(e){if(reduced.matches)return;const now=performance.now(),p={x:e.clientX,y:e.clientY},mouse=e.pointerType==='mouse';if(!mouse&&touch!==e.pointerId)return;bounds();const inside=hit(p);if(mouse&&active&&now-lastMove>GAP&&!inside){stop(now);prev=p;return}if(mouse&&!active){const origin=cross(prev,p);if(origin)start(origin,now)}if(active){trail(p,now);lastMove=now}prev=p;}
+addEventListener('pointermove',move,{passive:true});word.addEventListener('pointerdown',e=>{if(reduced.matches||e.pointerType==='mouse')return;e.preventDefault();bounds();start({x:e.clientX,y:e.clientY},performance.now());touch=e.pointerId;try{word.setPointerCapture(e.pointerId)}catch{}},{passive:false});
+for(const type of ['pointerup','pointercancel'])addEventListener(type,e=>{if(e.pointerType!=='mouse'&&touch===e.pointerId)stop(performance.now())});
+addEventListener('blur',()=>{stop(performance.now());prev=null});document.addEventListener('pointerleave',()=>{stop(performance.now());prev=null});addEventListener('scroll',()=>{if(active||points.length)stop(performance.now());prev=null;bounds()},{passive:true});
+resize();addEventListener('resize',resize);reduced.addEventListener('change',clear);
+})();
+</script>

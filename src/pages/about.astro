@@ -1,0 +1,1099 @@
+---
+import PlayfulScent from '../components/PlayfulScent.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const education = [
+  {
+    organization: "University of Toronto",
+    role: "Master of Information, UX Design",
+    date: "2026 – Present"
+  },
+  {
+    organization: "McGill University",
+    role: "Bachelor of Commerce, Business Analytics & Finance",
+    date: "2023 – 2026"
+  }
+];
+
+const experience = [
+  {
+    organization: "Lujiazui Financial City Foundation",
+    role: "Project Management Intern",
+    date: "Jul – Aug 2025",
+    location: "Shanghai"
+  },
+  {
+    organization: "Wiseco Technology",
+    role: "Data Analyst Intern",
+    date: "May – Jul 2024",
+    location: "Beijing"
+  }
+];
+---
+
+<BaseLayout title="About — Yunqi Liu">
+
+  <header class="about-header">
+    <a class="wordmark" href="/">yunqi liu.</a>
+
+    <nav aria-label="Main navigation">
+      <a class="nav marker" href="/#work">
+        See work
+      </a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="profile"
+             aria-label="Personal statement">
+
+      <figure class="portrait-record">
+<img
+        class="portrait"
+        src="/images/about/portrait.jpg"
+        alt="Graduation portrait at McGill University"
+        decoding="async"
+      />
+</figure>
+
+      <div class="statement">
+
+        <h1>
+          <span class="line">
+            I believe useful things can be beautiful,
+          </span>
+          <span class="line">
+            and serious things can be{' '}<span class="playful">playful.</span>
+          </span>
+        </h1>
+
+        <p class="signature">— Yunqi</p>
+
+        <button
+          class="contact"
+          type="button"
+          data-email="yunqi.liu@mail.mcgill.ca"
+          aria-label="Get in touch, copy email address"
+        >
+          <span class="contact-label">Get in touch</span>
+
+          <svg
+            class="copy-icon"
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.2"
+          >
+            <rect x="5" y="5" width="9" height="9"
+                  rx="1.5"/>
+            <path d="M11 3V2H2v9h1"/>
+          </svg>
+
+          <svg
+            class="check-icon"
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+            hidden
+          >
+            <path d="m3 8 3 3 7-7"/>
+          </svg>
+
+        </button>
+
+        <span class="sr" id="copy-feedback"
+              aria-live="polite"></span>
+
+      </div>
+
+    </section>
+
+    <div class="details">
+
+      <section class="history-section">
+
+        <h2>Education</h2>
+
+        {education.map(item => (
+          <div class="entry">
+
+            <div>
+              <div class="organization">
+                {item.organization}
+              </div>
+              <div class="role">{item.role}</div>
+            </div>
+
+            <div class="date">{item.date}</div>
+
+          </div>
+        ))}
+
+      </section>
+
+      <section class="history-section">
+
+        <h2>Experience</h2>
+
+        {experience.map(item => (
+          <div class="entry">
+
+            <div>
+              <div class="organization">
+                {item.organization}
+              </div>
+              <div class="role">{item.role}</div>
+            </div>
+
+            <div class="date">
+              {item.date}
+              <div class="location">
+                {item.location}
+              </div>
+            </div>
+
+          </div>
+        ))}
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer>yunqi liu.</footer>
+
+  <!-- PLAYFUL-SCENT-CHROMATIC-NOTES -->
+  <PlayfulScent />
+</BaseLayout>
+
+<style>
+
+  .about-header {
+    min-height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .wordmark {
+    font-size: 21px;
+    font-weight: 300;
+    letter-spacing: -0.035em;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .nav {
+    font-size: 14px;
+    color: #706F69;
+  }
+
+  /* Shared pink marker */
+
+  .marker {
+    position: relative;
+    isolation: isolate;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 1px;
+  }
+
+  .marker::before {
+    content: "";
+    position: absolute;
+    inset: 1px -5px;
+    z-index: -1;
+    background: #D5A5B5;
+    clip-path:
+      polygon(2% 7%, 97% 0, 100% 92%, 0 100%);
+    transform: scaleX(0);
+    transform-origin: left center;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 400ms ease,
+      opacity 400ms ease;
+  }
+
+  @media (hover: hover) {
+    .marker:hover::before {
+      transform: scaleX(1);
+      opacity: 0.65;
+    }
+  }
+
+  .marker:focus-visible::before,
+  .playful.is-active::before {
+    transform: scaleX(1);
+    opacity: 0.65;
+  }
+
+  /* Personal statement */
+
+  .profile {
+    position: relative;
+    display: grid;
+
+    grid-template-columns:
+      minmax(0, min(39%, 380px))
+      minmax(0, 1fr);
+
+    gap: clamp(38px, 7vw, 104px);
+    align-items: center;
+    margin: 64px 0 80px;
+  }
+
+  .portrait {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
+  .statement {
+    max-width: 570px;
+  }
+
+  .statement h1 {
+    font-size: clamp(23px, 2.45vw, 30px);
+    line-height: 1.4;
+    letter-spacing: -0.038em;
+    font-weight: 200;
+    margin: 0 0 23px;
+  }
+
+  .line {
+    display: block;
+  }
+
+  .playful {
+    display: inline;
+    color: #946778;
+    text-decoration: none;
+    cursor: pointer;
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    transition: color 400ms ease;
+  }
+
+  .playful:hover,
+  .playful:focus-visible,
+  .playful.is-active {
+    color: #2D2C2A;
+  }
+
+  .signature {
+    font-size: 15px;
+    font-weight: 300;
+    color: #706F69;
+    margin: 0 0 35px;
+  }
+
+  /* Contact */
+
+  .contact {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: 0;
+    padding: 0;
+    min-height: 30px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 300;
+    color: #2D2C2A;
+    cursor: pointer;
+  }
+
+  .contact-label {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 1px;
+  }
+
+  .contact svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
+  .contact svg[hidden] {
+    display: none;
+  }
+
+  /* Desktop alignment and visual thread */
+
+  @media (min-width: 701px) {
+
+    .statement::after {
+      content: "";
+      display: block;
+      height: 30px;
+    }
+
+    .contact {
+      position: absolute;
+      bottom: 32px;
+      left: calc(
+        min(39%, 380px) +
+        clamp(38px, 7vw, 104px)
+      );
+    }
+
+    .profile::before {
+      content: "";
+      position: absolute;
+      top: -28px;
+      bottom: -94px;
+      left: -16px;
+      width: 1px;
+      background: #B8A1AA;
+      pointer-events: none;
+    }
+
+  }
+
+  /* Education & Experience */
+
+  .details {
+    display: grid;
+    gap: 64px;
+    margin-bottom: 64px;
+  }
+
+  .history-section h2 {
+    font-size: 13px;
+    font-weight: 300;
+    margin: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #D5D1C9;
+  }
+
+  .entry {
+    padding: 19px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 24px;
+    align-items: start;
+  }
+
+  .entry + .entry {
+    border-top: 1px solid #E3DFD7;
+  }
+
+  .organization {
+    font-size: 17px;
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+  }
+
+  .role,
+  .date,
+  .location {
+    font-size: 12px;
+    font-weight: 300;
+    color: #706F69;
+    line-height: 1.65;
+  }
+
+  .role,
+  .location {
+    margin-top: 4px;
+  }
+
+  .date {
+    text-align: right;
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+
+  footer {
+    border-top: 1px solid #D5D1C9;
+    padding: 25px 0 30px;
+    font-size: 12px;
+    color: #706F69;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Mobile */
+
+  @media (max-width: 700px) {
+
+    .about-header {
+      min-height: 64px;
+    }
+
+    .profile {
+      grid-template-columns: 1fr;
+      gap: 30px;
+      margin: 36px 0 54px;
+    }
+
+    .portrait {
+      width: 84%;
+      max-width: 380px;
+    }
+
+    .statement h1 {
+      font-size: 24px;
+      line-height: 1.45;
+    }
+
+    .signature {
+      margin-bottom: 24px;
+    }
+
+    .entry {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    .date {
+      text-align: left;
+    }
+
+    .details {
+      gap: 48px;
+    }
+
+    .organization {
+      font-size: 16px;
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marker::before,
+    .playful {
+      transition: none;
+    }
+  }
+
+
+
+  /* ABOUT-GALLERY-REFINEMENT-START */
+
+  /* Match Homepage header */
+
+  .about-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 24px;
+    min-height: 75px;
+  }
+.about-header a {
+    text-decoration: none;
+  }
+.wordmark {
+    font-size: 16px;
+    font-weight: 300;
+    letter-spacing: -0.025em;
+  }
+.nav {
+    font-size: 14px;
+    font-weight: 300;
+    color: #706F69;
+  }
+
+  .about-header .nav {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    text-decoration-color:
+      color-mix(in srgb, currentColor 80%, transparent);
+  }
+
+  /* Remove the pink vertical rule */
+
+  .profile::before {
+    content: none;
+  }
+
+  /* Quiet gallery frame */
+
+  .portrait {
+    border-radius: 0;
+    outline: 1px solid #D2CDC3;
+    outline-offset: 7px;
+    box-shadow: none;
+  }
+
+  /* Smaller, quieter typography */
+
+  .statement h1 {
+    font-size: clamp(19px, 1.85vw, 23px);
+    font-weight: 200;
+    line-height: 1.5;
+    letter-spacing: -0.03em;
+    margin-bottom: 18px;
+  }
+
+  .signature {
+    font-size: 13px;
+  }
+
+  .contact {
+    font-size: 12px;
+  }
+
+  .organization {
+    font-size: 15px;
+    font-weight: 300;
+  }
+
+  .role,
+  .date,
+  .location {
+    font-size: 11.5px;
+  }
+
+  /* Portrait on the right */
+
+  @media (min-width: 701px) {
+
+    .profile {
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, min(39%, 380px));
+    }
+
+    .portrait {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .statement {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .contact {
+      left: 0;
+      bottom: 32px;
+    }
+
+  }
+
+  @media (max-width: 700px) {
+
+    .statement h1 {
+      font-size: 19px;
+    }
+
+    .organization {
+      font-size: 15px;
+    }
+
+  }
+
+  /* ABOUT-GALLERY-REFINEMENT-END */
+
+
+
+  /* ABOUT-YEARBOOK-B-START */
+
+  /* Match Homepage navigation */
+
+  .about-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 24px;
+    min-height: 75px;
+  }
+.wordmark {
+    font-size: 16px;
+    font-weight: 300;
+    letter-spacing: -0.025em;
+  }
+.about-header .nav {
+    font-size: 14px;
+    font-weight: 300;
+    color: #706F69;
+  }
+
+  .about-header .nav {
+    font-weight: 300;
+    display: inline-block;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    text-decoration-color:
+      color-mix(in srgb, currentColor 80%, transparent);
+  }
+
+  /* Gown-inspired muted violet */
+
+  .marker::before {
+    background: #B6A4C2;
+  }
+
+  .playful {
+    color: #776480;
+  }
+
+  .playful:hover,
+  .playful:focus-visible,
+  .playful.is-active {
+    color: #2D2C2A;
+  }
+
+  /* Quiet Yearbook composition */
+
+  .profile {
+    position: relative;
+    display: grid;
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, min(34%, 300px));
+
+    gap: clamp(44px, 8vw, 120px);
+    align-items: center;
+    margin: 60px 0 72px;
+  }
+
+  /* Remove all previous decorative rules */
+
+  .profile::before {
+    content: none;
+  }
+
+  .portrait-record {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .portrait {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+
+    aspect-ratio: 2 / 3;
+    object-fit: contain;
+
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    outline-offset: 0;
+    box-shadow: none;
+  }
+
+  /* Version B: neutral right-side rule */
+
+  .portrait-record::after {
+    content: "";
+    position: absolute;
+    right: -16px;
+    top: 8px;
+    bottom: 8px;
+
+    width: 1px;
+    background: #706F69;
+    opacity: 0.48;
+
+    pointer-events: none;
+  }
+
+  /* Personal statement */
+
+  .statement {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: 100%;
+    padding-bottom: 36px;
+  }
+
+  .statement::after {
+    content: none;
+  }
+
+  .statement h1 {
+    font-size: clamp(19px, 1.85vw, 23px);
+    font-weight: 300;
+    line-height: 1.55;
+    letter-spacing: -0.025em;
+    margin: 0 0 18px;
+  }
+
+  .signature {
+    font-size: 13px;
+    font-weight: 300;
+    color: #706F69;
+    margin: 0;
+  }
+
+  .contact {
+    position: absolute;
+    left: 0;
+    bottom: 32px;
+
+    font-size: 12px;
+    font-weight: 300;
+    min-height: 30px;
+  }
+
+  /* Education and Experience */
+
+  .details {
+    gap: 64px;
+    margin-bottom: 55px;
+  }
+
+  .history-section h2 {
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 0.015em;
+    padding-bottom: 13px;
+  }
+
+  .organization {
+    font-size: 15px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+
+  .role,
+  .date,
+  .location {
+    font-size: 12px;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .entry {
+    padding: 17px 0;
+  }
+
+  /* Mobile layout */
+
+  @media (max-width: 700px) {
+
+    .profile {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      margin: 34px 0 50px;
+    }
+
+    .portrait-record {
+      grid-column: 1;
+      grid-row: 1;
+      width: min(78%, 286px);
+      margin: 0 auto;
+    }
+
+    .portrait-record::after {
+      content: none;
+    }
+
+    .statement {
+      grid-column: 1;
+      grid-row: 2;
+      padding-bottom: 0;
+    }
+
+    .statement h1 {
+      font-size: 19px;
+      line-height: 1.55;
+    }
+
+    .contact {
+      position: static;
+      margin-top: 20px;
+    }
+
+    .details {
+      gap: 48px;
+    }
+
+    .entry {
+      grid-template-columns:
+        minmax(0, 1fr) auto;
+      gap: 8px 12px;
+    }
+
+    .organization {
+      font-size: 14px;
+    }
+
+    .role {
+      font-size: 11.5px;
+    }
+
+    .date,
+    .location {
+      text-align: right;
+      font-size: 11px;
+    }
+
+  }
+
+  /* ABOUT-YEARBOOK-B-END */
+
+
+
+  /* ABOUT-QUIET-ARCHIVE-START */
+
+  .profile {
+    margin-top: 76px;
+    margin-bottom: 94px;
+    gap: clamp(52px, 9vw, 136px);
+  }
+
+  .statement h1 {
+    font-size: clamp(16px, 1.5vw, 18px);
+    font-weight: 200;
+    line-height: 1.65;
+    letter-spacing: -0.015em;
+    color: #5E5B56;
+  }
+
+  .signature {
+    font-size: 12px;
+    color: #807C76;
+  }
+
+  .playful {
+    color: #776480;
+  }
+
+  .contact {
+    font-size: 12px;
+    color: #706F69;
+  }
+
+  .history-section h2 {
+    font-size: 12px;
+    font-weight: 300;
+    color: #706F69;
+  }
+
+  .organization {
+    font-size: 13px;
+    font-weight: 300;
+    color: #514E49;
+    letter-spacing: 0;
+  }
+
+  .role,
+  .date,
+  .location {
+    font-size: 11.5px;
+    font-weight: 300;
+    color: #706F69;
+    line-height: 1.7;
+  }
+
+  .details {
+    gap: 80px;
+    margin-bottom: 76px;
+  }
+
+  .entry {
+    padding: 20px 0;
+  }
+
+  @media (min-width: 701px) {
+
+    .profile {
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, min(29%, 255px));
+    }
+
+  }
+
+  @media (max-width: 700px) {
+
+    .profile {
+      margin: 48px 0 72px;
+      gap: 40px;
+    }
+
+    .portrait-record {
+      width: min(70%, 240px);
+    }
+
+    .statement h1 {
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .details {
+      gap: 64px;
+    }
+
+    .organization {
+      font-size: 13px;
+    }
+
+    .role,
+    .date,
+    .location {
+      font-size: 11.5px;
+    }
+
+  }
+
+  /* ABOUT-QUIET-ARCHIVE-END */
+
+
+
+  /* ABOUT-SIGNATURE-REFINEMENT */
+
+  .signature {
+    font-size: 10px;
+  }
+
+  .statement h1 {
+    color: #514E49;
+  }
+
+  .playful,
+  .playful:hover {
+    color: #A184B5;
+    cursor: inherit;
+    transition: none;
+  }
+
+  .playful::before,
+  .playful::after {
+    content: none;
+  }
+
+
+  /* CONTACT-SIZE-REFINEMENT */
+
+  .contact {
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .contact svg {
+    width: 11px;
+    height: 11px;
+  }
+
+</style>
+
+<script is:inline>
+
+(() => {
+
+  const contact = document.querySelector('.contact');
+  const playful = document.querySelector('.playful');
+
+  if (playful) {
+    playful.addEventListener('click', () => {
+      const active = playful.classList.toggle('is-active');
+      playful.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  if (!contact) return;
+
+  const label = contact.querySelector('.contact-label');
+  const copyIcon = contact.querySelector('.copy-icon');
+  const checkIcon = contact.querySelector('.check-icon');
+  const feedback = document.querySelector('#copy-feedback');
+  const email = contact.dataset.email;
+
+  let timer;
+
+  function fallbackCopy(value) {
+
+    const input = document.createElement('textarea');
+
+    input.value = value;
+    input.style.cssText =
+      'position:fixed;left:-9999px;top:0;font-size:16px;';
+
+    input.setAttribute('readonly', '');
+
+    document.body.appendChild(input);
+
+    input.focus();
+    input.select();
+    input.setSelectionRange(0, value.length);
+
+    try {
+      return document.execCommand('copy');
+    } finally {
+      input.remove();
+      contact.focus({preventScroll:true});
+    }
+  }
+
+  contact.addEventListener('click', async () => {
+
+    let success = false;
+
+    try {
+
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(email);
+        success = true;
+      } else {
+        success = fallbackCopy(email);
+      }
+
+    } catch {
+      try {
+        success = fallbackCopy(email);
+      } catch {
+        success = false;
+      }
+    }
+
+    if (!success) {
+      window.prompt('Copy email address:', email);
+      return;
+    }
+
+    clearTimeout(timer);
+
+    label.textContent = 'Email copied!';
+    copyIcon.hidden = true;
+    checkIcon.hidden = false;
+    feedback.textContent = 'Email address copied.';
+
+    timer = setTimeout(() => {
+
+      label.textContent = 'Get in touch';
+      copyIcon.hidden = false;
+      checkIcon.hidden = true;
+      feedback.textContent = '';
+
+    }, 2000);
+
+  });
+
+})();
+
+</script>

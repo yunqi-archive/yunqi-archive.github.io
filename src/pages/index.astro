@@ -10,7 +10,7 @@ const projects = await getFeaturedProjects();
   <header class="site-header">
     <a class="wordmark" href="#top">yunqi liu.</a>
     <nav aria-label="Main navigation">
-      <span class="about-link" aria-disabled="true" data-portfolio-about>About</span>
+      <a class="about-link" href="/about/" data-portfolio-about>About</a>
     </nav>
   </header>
 
@@ -217,7 +217,7 @@ const projects = await getFeaturedProjects();
   }
 
   /* ABOUT-MARKER-START */
-  span[data-portfolio-about] {
+  a[data-portfolio-about] {
     position: relative;
     display: inline-block;
     isolation: isolate;
@@ -227,7 +227,7 @@ const projects = await getFeaturedProjects();
     text-underline-offset: 6px;
   }
 
-  span[data-portfolio-about]::before {
+  a[data-portfolio-about]::before {
     content: "";
     position: absolute;
     inset: 1px -5px;
@@ -242,18 +242,18 @@ const projects = await getFeaturedProjects();
   }
 
   @media (hover: hover) {
-    span[data-portfolio-about]:hover {
+    a[data-portfolio-about]:hover {
       color: #292929;
     }
 
-    span[data-portfolio-about]:hover::before {
+    a[data-portfolio-about]:hover::before {
       opacity: 0.65;
       transform: scaleX(1);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    span[data-portfolio-about]::before {
+    a[data-portfolio-about]::before {
       transition: none;
     }
   }
@@ -439,6 +439,30 @@ const projects = await getFeaturedProjects();
   }
 
   /* FLUID-HERO-LAYOUT-END */
+
+
+
+  /* ABOUT-NAV-UNDERLINE-FIX */
+
+  .site-header a[data-portfolio-about] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    text-decoration-color:
+      color-mix(in srgb, currentColor 80%, transparent);
+  }
+
+
+
+  /* ABOUT-LINK-FINAL-UNDERLINE */
+
+  .site-header a[data-portfolio-about] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    text-decoration-color:
+      color-mix(in srgb, currentColor 80%, transparent);
+  }
 
 </style>
 
