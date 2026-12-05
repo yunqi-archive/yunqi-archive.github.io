@@ -408,7 +408,16 @@ const projects = await getFeaturedProjects();
 
   /* FLUID-LIGHT-SPACE-END */
 
+  
+  /* Allow vertical scrolling and pinch zoom */
+  @media (hover: none) and (pointer: coarse) {
+    .hero {
+      touch-action: pan-y pinch-zoom;
+    }
+  }
+
   /* CHROMATIC-AURA-END */
+
 
 
   /* FLUID-HERO-LAYOUT-START */
@@ -440,6 +449,730 @@ const projects = await getFeaturedProjects();
 (() => {
   const aura = document.querySelector('.hero-chromatic-aura');
   if (!aura) return;
+
+  // MOBILE-CANVAS-AURA-START
+
+  if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
+
+    const hero = aura.closest('.hero');
+    const field = aura.querySelector('.aura-field');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+    if (!hero || !field) return;
+
+    const RADIUS = 160;
+    const DISTANCE = 18;
+    const RESPONSE = 80;
+    const RECOVERY = 260;
+    const PAD = 100;
+
+    const canvas = document.createElement('canvas');
+
+    const ctx = canvas.getContext('2d', {
+      willReadFrequently: true
+    });
+
+    if (!ctx) return;
+
+    canvas.setAttribute('aria-hidden', 'true');
+
+    canvas.style.cssText = `
+      position:absolute;
+      left:0;
+      top:-${PAD}px;
+      pointer-events:none;
+      visibility:hidden;
+    `;
+
+    aura.appendChild(canvas);
+
+    const zone = document.createElement('div');
+
+    zone.setAttribute('aria-hidden', 'true');
+
+    zone.style.cssText = `
+      position:absolute;
+      z-index:2;
+      touch-action:none;
+      user-select:none;
+      -webkit-user-select:none;
+      -webkit-touch-callout:none;
+      background:transparent;
+    `;
+
+    hero.appendChild(zone);
+
+    let source = null;
+    let w = 0, h = 0;
+    let active = null;
+    let x = 0, y = 0, tx = 0, ty = 0;
+    let strength = 0;
+    let target = 0;
+    let frame = 0, last = 0;
+    let generation = 0;
+
+
+    // LIVE-CSS-AURA
+
+    const originalOpacity = field.style.opacity;
+    let baseOpacity = 1;
+
+    function restore() {
+      canvas.style.visibility = 'hidden';
+      canvas.style.opacity = '0';
+      field.style.visibility = '';
+      field.style.opacity = originalOpacity;
+    }
+
+    // Split CSS gradient values without splitting rgb().
+    function splitCSS(value) {
+      const parts = [];
+      let depth = 0;
+      let part = '';
+
+      for (const char of value) {
+        if (char === '(') depth++;
+        if (char === ')') depth--;
+
+        if (char === ',' && depth === 0) {
+          parts.push(part.trim());
+          part = '';
+        } else {
+          part += char;
+        }
+      }
+
+      parts.push(part.trim());
+      return parts;
+    }
+
+    function prepare() {
+
+      const version = ++generation;
+
+      restore();
+      source = null;
+      zone.style.display = 'none';
+
+      w = aura.offsetWidth;
+      h = aura.offsetHeight;
+
+      if (!w || !h) return;
+
+      canvas.width = w;
+      canvas.height = h + PAD * 2;
+
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h + PAD * 2}px`;
+
+      const ar = aura.getBoundingClientRect();
+      const hr = hero.getBoundingClientRect();
+      const fr = field.getBoundingClientRect();
+
+      baseOpacity =
+        parseFloat(getComputedStyle(field).opacity);
+
+      const left = Math.max(0, fr.left - 24);
+      const right = Math.min(
+        document.documentElement.clientWidth,
+        fr.right
+      );
+
+      zone.style.left = `${left - hr.left}px`;
+      zone.style.top = `${fr.top - hr.top}px`;
+      zone.style.width = `${right - left}px`;
+      zone.style.height = `${fr.height + 30}px`;
+
+      const defs = [];
+
+      function blurFilter(id, blur) {
+
+        defs.push(`
+          <filter id="${id}"
+            filterUnits="userSpaceOnUse"
+            x="-200" y="-200"
+            width="${w + 400}"
+            height="${h + PAD * 2 + 400}"
+            color-interpolation-filters="sRGB">
+            <feGaussianBlur stdDeviation="${blur}"/>
+          </filter>
+        `);
+
+        return `url(#${id})`;
+      }
+
+      function gradient(s, g, id) {
+
+        const bg = s.backgroundImage;
+
+        if (bg === 'none') {
+          return s.backgroundColor;
+        }
+
+        const type = bg.startsWith('radial-gradient')
+          ? 'radial' : 'linear';
+
+        const inner = bg.slice(
+          bg.indexOf('(') + 1, -1
+        );
+
+        const parts = splitCSS(inner);
+        const direction = parts.shift();
+
+        const stops = parts.map(part => {
+
+          const match = part.match(
+            /^(.*?)(?:\s+([\d.]+)%)?$/
+          );
+
+          return {
+            color: match[1].trim(),
+            offset: match[2] === undefined
+              ? null : Number(match[2])
+          };
+        });
+
+        if (stops[0].offset === null) {
+          stops[0].offset = 0;
+        }
+
+        if (stops[stops.length - 1].offset === null) {
+          stops[stops.length - 1].offset = 100;
+        }
+
+        for (let i = 1; i < stops.length - 1; i++) {
+          if (stops[i].offset === null) {
+            stops[i].offset =
+              i / (stops.length - 1) * 100;
+          }
+        }
+
+        let previousColor = stops[0].color;
+
+        const markup = stops.map(stop => {
+
+          const transparent =
+            stop.color === 'transparent' ||
+            /rgba\([^)]*,\s*0(?:\.0+)?\s*\)/
+              .test(stop.color);
+
+          const color = transparent
+            ? previousColor : stop.color;
+
+          previousColor = color;
+
+          return `
+            <stop offset="${stop.offset}%"
+              stop-color="${color}"
+              stop-opacity="${transparent ? 0 : 1}"/>
+          `;
+        }).join('');
+
+        if (type === 'radial') {
+
+          const rx = g.w / Math.sqrt(2);
+          const ry = g.h / Math.sqrt(2);
+
+          defs.push(`
+            <radialGradient id="${id}"
+              gradientUnits="userSpaceOnUse"
+              cx="0" cy="0" r="1"
+              gradientTransform="
+                translate(${g.x + g.w/2}
+                          ${g.y + g.h/2})
+                scale(${rx} ${ry})">
+              ${markup}
+            </radialGradient>
+          `);
+
+        } else {
+
+          const angle =
+            (parseFloat(direction) || 0)
+            * Math.PI / 180;
+
+          const dx = Math.sin(angle);
+          const dy = -Math.cos(angle);
+
+          const length =
+            Math.abs(g.w * dx) +
+            Math.abs(g.h * dy);
+
+          const cx = g.x + g.w/2;
+          const cy = g.y + g.h/2;
+
+          defs.push(`
+            <linearGradient id="${id}"
+              gradientUnits="userSpaceOnUse"
+              x1="${cx - dx*length/2}"
+              y1="${cy - dy*length/2}"
+              x2="${cx + dx*length/2}"
+              y2="${cy + dy*length/2}">
+              ${markup}
+            </linearGradient>
+          `);
+        }
+
+        return `url(#${id})`;
+      }
+
+      function radius(value, width, height) {
+
+        const parts = value.split(/\s+/);
+
+        function px(v, total) {
+          return v.endsWith('%')
+            ? parseFloat(v) / 100 * total
+            : parseFloat(v) || 0;
+        }
+
+        return [
+          px(parts[0], width),
+          px(parts[1] || parts[0], height)
+        ];
+      }
+
+      function roundedPath(g, s) {
+
+        const { x, y, w, h } = g;
+
+        const corners = [
+          radius(s.borderTopLeftRadius,w,h),
+          radius(s.borderTopRightRadius,w,h),
+          radius(s.borderBottomRightRadius,w,h),
+          radius(s.borderBottomLeftRadius,w,h)
+        ];
+
+        const [tl,tr,br,bl] = corners;
+
+        const scale = Math.min(
+          1,
+          w / (tl[0]+tr[0] || 1),
+          w / (bl[0]+br[0] || 1),
+          h / (tl[1]+bl[1] || 1),
+          h / (tr[1]+br[1] || 1)
+        );
+
+        corners.forEach(r => {
+          r[0] *= scale;
+          r[1] *= scale;
+        });
+
+        return `
+          M ${x+tl[0]} ${y}
+          H ${x+w-tr[0]}
+          A ${tr[0]} ${tr[1]} 0 0 1
+            ${x+w} ${y+tr[1]}
+          V ${y+h-br[1]}
+          A ${br[0]} ${br[1]} 0 0 1
+            ${x+w-br[0]} ${y+h}
+          H ${x+bl[0]}
+          A ${bl[0]} ${bl[1]} 0 0 1
+            ${x} ${y+h-bl[1]}
+          V ${y+tl[1]}
+          A ${tl[0]} ${tl[1]} 0 0 1
+            ${x+tl[0]} ${y}
+          Z
+        `;
+      }
+
+      // Read all four current CSS layers.
+
+      const layers = Array.from(
+        field.querySelectorAll('.aura-layer')
+      );
+
+      const shapes = layers.map((el,i) => {
+
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+
+        const g = {
+          x: r.left - ar.left,
+          y: r.top - ar.top + PAD,
+          w: r.width,
+          h: r.height
+        };
+
+        const fill = gradient(s,g,`color${i}`);
+
+        const path = roundedPath(g,s);
+
+        const blur = parseFloat(
+          s.filter.match(/blur\(([\d.]+)/)?.[1] || 0
+        );
+
+        let shadow = '';
+
+        if (s.boxShadow !== 'none') {
+
+          const colorMatch =
+            s.boxShadow.match(/rgba?\([^)]*\)/);
+
+          if (colorMatch) {
+
+            const color = colorMatch[0];
+
+            const values = (
+              s.boxShadow.replace(color,'')
+                .match(/-?[\d.]+px/g) || []
+            ).map(parseFloat);
+
+            const [sx=0,sy=0,sb=0] = values;
+
+            const shadowFilter =
+              blurFilter(`shadow${i}`,sb/2);
+
+            shadow = `
+              <path d="${path}"
+                fill="${color}"
+                transform="translate(${sx} ${sy})"
+                filter="${shadowFilter}"/>
+            `;
+          }
+        }
+
+        const layerFilter =
+          blurFilter(`layer${i}`,blur);
+
+        return `
+          <g opacity="${s.opacity}"
+             filter="${layerFilter}">
+            ${shadow}
+            <path d="${path}" fill="${fill}"/>
+          </g>
+        `;
+
+      }).join('');
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="${w}"
+             height="${h + PAD * 2}">
+
+          <defs>${defs.join('')}</defs>
+
+          <g opacity="${baseOpacity}">
+            ${shapes}
+          </g>
+
+        </svg>
+      `;
+
+      const image = new Image();
+
+      image.onload = () => {
+
+        if (version !== generation) return;
+
+        try {
+
+          ctx.clearRect(
+            0,0,canvas.width,canvas.height
+          );
+
+          ctx.drawImage(image,0,0);
+
+          const pixels = ctx.getImageData(
+            0,0,canvas.width,canvas.height
+          );
+
+          if (pixels.data.some(
+            (v,i) => i % 4 === 3 && v > 0
+          )) {
+
+            source = pixels;
+
+            zone.style.display =
+              reduced.matches ? 'none' : 'block';
+          }
+
+        } catch (error) {
+
+          restore();
+          zone.style.display = 'none';
+
+          console.warn(
+            'Mobile aura fallback',error
+          );
+        }
+      };
+
+      image.onerror = () => {
+        if (version !== generation) return;
+        restore();
+        zone.style.display = 'none';
+      };
+
+      image.src =
+        'data:image/svg+xml;charset=utf-8,' +
+        encodeURIComponent(svg);
+    }
+
+    function smooth(v) {
+
+      v = Math.max(0,Math.min(1,v));
+
+      return v*v*(3-2*v);
+    }
+
+    function paint() {
+
+      if (!source) return;
+
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.putImageData(source,0,0);
+
+      const left = Math.max(
+        0,Math.floor(x-RADIUS)
+      );
+
+      const top = Math.max(
+        0,Math.floor(y-RADIUS)
+      );
+
+      const right = Math.min(
+        W,Math.ceil(x+RADIUS)
+      );
+
+      const bottom = Math.min(
+        H,Math.ceil(y+RADIUS)
+      );
+
+      const pw = right-left;
+      const ph = bottom-top;
+
+      if (pw <= 0 || ph <= 0) return;
+
+      const patch = ctx.createImageData(pw,ph);
+      const src = source.data;
+      const dst = patch.data;
+
+      for (let j=0;j<ph;j++) {
+        for (let i=0;i<pw;i++) {
+
+          const px = left+i;
+          const py = top+j;
+
+          const dx = px-x;
+          const dy = py-y;
+
+          const d = Math.hypot(dx,dy);
+          const r = d/RADIUS;
+
+          let force = r < 1
+            ? Math.pow(Math.sin(Math.PI*r),1.5)
+            : 0;
+
+          force *=
+            smooth(px/80) *
+            smooth((W-px)/64) *
+            smooth((py-PAD)/96) *
+            smooth((h+PAD-py)/96);
+
+          const shift = DISTANCE*strength*force;
+
+          const sx = Math.max(0,Math.min(
+            W-1,px-dx/(d||1)*shift
+          ));
+
+          const sy = Math.max(0,Math.min(
+            H-1,py-dy/(d||1)*shift
+          ));
+
+          const ax = Math.floor(sx);
+          const ay = Math.floor(sy);
+
+          const bx = Math.min(W-1,ax+1);
+          const by = Math.min(H-1,ay+1);
+
+          const fx = sx-ax;
+          const fy = sy-ay;
+
+          const k = (j*pw+i)*4;
+
+          for (let channel=0;channel<4;channel++) {
+
+            const p00 = src[(ay*W+ax)*4+channel];
+            const p10 = src[(ay*W+bx)*4+channel];
+            const p01 = src[(by*W+ax)*4+channel];
+            const p11 = src[(by*W+bx)*4+channel];
+
+            dst[k+channel] =
+              p00*(1-fx)*(1-fy) +
+              p10*fx*(1-fy) +
+              p01*(1-fx)*fy +
+              p11*fx*fy;
+          }
+        }
+      }
+
+      ctx.putImageData(patch,left,top);
+
+      const blend = Math.min(1,strength * 4);
+
+      canvas.style.visibility = 'visible';
+      canvas.style.opacity = String(blend);
+
+      field.style.visibility = '';
+      field.style.opacity =
+        String(baseOpacity * (1-blend));
+    }
+
+    function animate(now) {
+
+      const dt = last
+        ? Math.min(now-last,40) : 16;
+
+      last = now;
+
+      const follow = 1-Math.exp(-dt/RESPONSE);
+
+      x += (tx-x)*follow;
+      y += (ty-y)*follow;
+
+      strength += (target-strength) *
+        (1-Math.exp(-dt/(target?RESPONSE:RECOVERY)));
+
+      if (!target && strength < 0.003) {
+
+        strength = 0;
+        frame = last = 0;
+
+        restore();
+
+        return;
+      }
+
+      paint();
+
+      frame = requestAnimationFrame(animate);
+    }
+
+    function wake() {
+
+      if (!frame) {
+        frame = requestAnimationFrame(animate);
+      }
+    }
+
+    function move(e) {
+
+      const rect = canvas.getBoundingClientRect();
+
+      tx = e.clientX-rect.left;
+      ty = e.clientY-rect.top;
+
+      target = 1;
+
+      wake();
+    }
+
+    zone.addEventListener('pointerdown',e => {
+
+      if (!source || reduced.matches ||
+          e.pointerType !== 'touch' ||
+          active !== null) return;
+
+      e.preventDefault();
+
+      active = e.pointerId;
+
+      zone.setPointerCapture(active);
+
+      move(e);
+
+      x = tx;
+      y = ty;
+
+    },{passive:false});
+
+    zone.addEventListener('pointermove',e => {
+
+      if (e.pointerId !== active) return;
+
+      e.preventDefault();
+
+      move(e);
+
+    },{passive:false});
+
+    function release(e) {
+
+      if (e && e.pointerId !== active) return;
+
+      active = null;
+      target = 0;
+
+      wake();
+    }
+
+    zone.addEventListener('pointerup',release);
+    zone.addEventListener('pointercancel',release);
+    zone.addEventListener('lostpointercapture',release);
+
+    window.addEventListener('blur',() => release());
+
+    reduced.addEventListener('change',() => {
+
+      active = null;
+      target = strength = 0;
+
+      cancelAnimationFrame(frame);
+
+      frame = last = 0;
+
+      restore();
+
+      zone.style.display = reduced.matches
+        ? 'none' : 'block';
+    });
+
+
+    let prepareFrame = 0;
+
+    function schedulePrepare() {
+
+      cancelAnimationFrame(prepareFrame);
+
+      prepareFrame = requestAnimationFrame(() => {
+
+        prepareFrame = requestAnimationFrame(() => {
+
+          active = null;
+          target = strength = 0;
+
+          cancelAnimationFrame(frame);
+          frame = last = 0;
+
+          prepare();
+        });
+      });
+    }
+
+    const observer =
+      new ResizeObserver(schedulePrepare);
+
+    observer.observe(hero);
+    observer.observe(field);
+
+    window.addEventListener(
+      'resize',schedulePrepare,{passive:true}
+    );
+
+    schedulePrepare();
+
+
+    // Mobile uses Canvas instead of desktop SVG displacement.
+
+    return;
+  }
+
+  // MOBILE-CANVAS-AURA-END
+
+
 
   const motion = window.matchMedia(
     '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
@@ -696,7 +1429,10 @@ const projects = await getFeaturedProjects();
     );
 
     if (!targetStrength && strength < 0.003) {
-      aura.style.filter = originalInline;
+      aura.style.filter =
+        touchDevice.matches && originalFilter === 'none'
+          ? 'none'
+          : originalInline;
       attached = false;
       strength = 0;
       frame = 0;
@@ -711,11 +1447,15 @@ const projects = await getFeaturedProjects();
     targetStrength = 0;
   }
 
-  window.addEventListener('pointermove', e => {
-    if (!motion.matches || e.pointerType === 'touch') {
-      release();
-      return;
-    }
+  // AURA-TOUCH-START
+
+  const touchMotion = window.matchMedia(
+    '(prefers-reduced-motion: no-preference)'
+  );
+
+  let activeTouch = null;
+
+  function moveAura(e) {
 
     const rect = aura.getBoundingClientRect();
 
@@ -754,13 +1494,146 @@ const projects = await getFeaturedProjects();
     if (!frame) {
       frame = requestAnimationFrame(animate);
     }
+  }
+
+
+  // AURA-TOUCH-ZONE
+
+  const touchDevice = window.matchMedia(
+    '(hover: none) and (pointer: coarse)'
+  );
+
+  const hero = aura.closest('.hero');
+  const fieldArea = aura.querySelector('.aura-field');
+
+  const zone = document.createElement('div');
+
+  zone.setAttribute('aria-hidden', 'true');
+
+  zone.style.cssText = `
+    position: absolute;
+    z-index: 2;
+    background: transparent;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    display: none;
+  `;
+
+  hero.appendChild(zone);
+
+  function updateZone() {
+    if (!touchDevice.matches || !touchMotion.matches) {
+      zone.style.display = 'none';
+      return;
+    }
+
+    const h = hero.getBoundingClientRect();
+    const f = (fieldArea || aura).getBoundingClientRect();
+
+    const left = Math.max(f.left, 0);
+    const right = Math.min(
+      f.right,
+      document.documentElement.clientWidth
+    );
+
+    zone.style.display = 'block';
+    zone.style.left = `${left - h.left}px`;
+    zone.style.top = `${f.top - h.top}px`;
+    zone.style.width = `${Math.max(0, right - left)}px`;
+    zone.style.height = `${f.height}px`;
+  }
+
+  updateZone();
+
+  const observer = new ResizeObserver(updateZone);
+  observer.observe(hero);
+  observer.observe(fieldArea || aura);
+
+  window.addEventListener('resize', updateZone);
+  touchDevice.addEventListener('change', updateZone);
+  touchMotion.addEventListener('change', updateZone);
+
+  // Desktop behavior remains unchanged.
+  window.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') {
+      if (
+        touchMotion.matches &&
+        e.pointerId === activeTouch
+      ) {
+        moveAura(e);
+      }
+      return;
+    }
+
+    if (!motion.matches) {
+      release();
+      return;
+    }
+
+    moveAura(e);
   }, { passive: true });
 
-  document.addEventListener('pointerleave', release);
-  window.addEventListener('blur', release);
-  window.addEventListener('scroll', release, {
-    passive: true
+  // Capture the finger inside the play area.
+  zone.addEventListener('pointerdown', e => {
+    if (
+      e.pointerType !== 'touch' ||
+      !touchMotion.matches ||
+      activeTouch !== null
+    ) return;
+
+    e.preventDefault();
+
+    activeTouch = e.pointerId;
+
+    zone.setPointerCapture(e.pointerId);
+
+    moveAura(e);
+  }, { passive: false });
+
+  function endTouch(e) {
+    if (e.pointerId !== activeTouch) return;
+
+    activeTouch = null;
+
+    if (zone.hasPointerCapture(e.pointerId)) {
+      zone.releasePointerCapture(e.pointerId);
+    }
+
+    release();
+  }
+
+  zone.addEventListener('pointerup', endTouch);
+  zone.addEventListener('pointercancel', endTouch);
+  zone.addEventListener('lostpointercapture', endTouch);
+
+  touchMotion.addEventListener('change', () => {
+    if (!touchMotion.matches) {
+      activeTouch = null;
+      release();
+    }
   });
+
+  // AURA-TOUCH-END
+
+  function releaseOutsideTouch() {
+    if (activeTouch === null) release();
+  }
+
+  document.addEventListener(
+    'pointerleave', releaseOutsideTouch
+  );
+
+  window.addEventListener('blur', () => {
+    activeTouch = null;
+    release();
+  });
+
+  window.addEventListener(
+    'scroll', releaseOutsideTouch,
+    { passive: true }
+  );
 
   motion.addEventListener('change', () => {
     if (!motion.matches) {
