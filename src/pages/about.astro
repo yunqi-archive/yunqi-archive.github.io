@@ -35,7 +35,7 @@ const experience = [
 <BaseLayout title="About — Yunqi Liu">
 
   <header class="about-header">
-    <a class="wordmark" href="/">yunqi liu.</a>
+    <span class="wordmark">yunqi liu.</span>
 
     <nav aria-label="Main navigation">
       <a class="nav marker" href="/#work">
@@ -1307,6 +1307,17 @@ const experience = [
 
   .role, .date, .location {
     font-size: 12.5px;
+  }
+
+
+
+  /* STATIC-WORDMARK */
+
+  .wordmark {
+    cursor: default;
+    pointer-events: none;
+    color: inherit;
+    text-decoration: none;
   }
 
 </style>

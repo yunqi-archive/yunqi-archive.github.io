@@ -23,7 +23,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   style={{ '--marker-color': (data as typeof data & { markerColor?: string }).markerColor || '#C9D5DB' }}
 >
   <header class="project-nav">
-    <a class="brand" href={`${base}/`}>yunqi liu.</a>
+    <span class="brand">yunqi liu.</span>
     <a class="about-link" data-portfolio-about href="/about/">About</a>
   </header>
 
@@ -600,5 +600,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     max-width: none;
   }
   /* PROJECT-FLUID-WIDTH-END */
+
+
+
+  /* STATIC-WORDMARK */
+
+  .wordmark {
+    cursor: default;
+    pointer-events: none;
+    color: inherit;
+    text-decoration: none;
+  }
 
 </style>
