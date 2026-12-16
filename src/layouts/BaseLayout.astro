@@ -1,6 +1,8 @@
 ---
 import "@fontsource-variable/dm-sans";
 import "../styles/global.css";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 
 const { title = "Portfolio" } = Astro.props;
 ---
@@ -14,18 +16,13 @@ const { title = "Portfolio" } = Astro.props;
   </head>
   <body>
     <div class="site-shell">
+      <SiteHeader />
       <slot />
+      <SiteFooter />
     </div>
   </body>
 </html>
 
 
-<style is:global>
-  /* GLOBAL-FOOTER-RIGHT-ALIGN */
 
-  footer {
-    text-align: right;
-    justify-content: flex-end;
-  }
-</style>
 

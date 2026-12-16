@@ -1,0 +1,103 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const isAbout = Astro.url.pathname.replace(/\/+$/, "") === `${base}/about`;
+---
+
+<header class="shared-header">
+  <a class="shared-wordmark" href={`${base}/#top`}>
+    yunqi liu.
+  </a>
+
+  <nav aria-label="Main navigation">
+    {isAbout ? (
+      <a class="shared-nav" href={`${base}/#work`}>
+        See work
+      </a>
+    ) : (
+      <a class="shared-nav" href={`${base}/about/`} data-portfolio-about>
+        About
+      </a>
+    )}
+  </nav>
+</header>
+
+<style>
+  .shared-header {
+    min-height: 75px;
+    padding-block: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .shared-wordmark {
+    font-size: 16px;
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .shared-nav {
+    font-size: 14px;
+    font-weight: 300;
+    color: #706F69;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    text-decoration-color:
+      color-mix(in srgb, currentColor 80%, transparent);
+  }
+
+  /* SHARED-NAV-MARKER */
+
+  .shared-nav {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+  }
+
+  .shared-nav::before {
+    content: "";
+    position: absolute;
+    inset: 1px -5px;
+    background: #8496A5;
+    clip-path: polygon(2% 7%, 97% 0, 100% 92%, 0 100%);
+    z-index: -1;
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 400ms ease, opacity 400ms ease;
+    pointer-events: none;
+  }
+
+  .shared-nav:not([data-portfolio-about])::before {
+    background: #B6A4C2;
+    transition: transform 400ms ease,
+      opacity 400ms ease;
+  }
+
+  @media (hover: hover) {
+    .shared-nav[data-portfolio-about]:hover {
+      color: #292929;
+    }
+
+    .shared-nav:hover::before {
+      opacity: 0.65;
+      transform: scaleX(1);
+    }
+  }
+
+  .shared-nav:not([data-portfolio-about]):focus-visible::before {
+    opacity: 0.65;
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shared-nav::before,
+    .shared-nav:not([data-portfolio-about])::before {
+      transition: none;
+    }
+  }
+
+</style>
