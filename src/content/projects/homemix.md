@@ -24,7 +24,7 @@ overview: "Going out for cocktails can get expensive, but making them at home is
 featured: true
 draft: false
 caseStudyReady: false
-markerColor: "#CDA995"
+markerColor: "#C2CEC7"
 ---
 
 ## Context
