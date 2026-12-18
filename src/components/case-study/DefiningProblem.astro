@@ -1,0 +1,255 @@
+---
+import CaseSection from './CaseSection.astro';
+
+const opportunities = [
+  {
+    id: "O1",
+    title: "One calendar that stays up to date",
+    description: "Manual tracking"
+  },
+  {
+    id: "O2",
+    title: "Change without a call",
+    description: "Rescheduling and cancellation"
+  },
+  {
+    id: "O3",
+    title: "See before booking",
+    description: "Information before commitment",
+    selected: true
+  }
+];
+---
+
+<CaseSection number="02" title="Defining the Problem">
+
+  <div class="chapter-intro">
+    <h4>Defining the opportunity</h4>
+    <p>The research led to two personas: Mia primarily books for herself, while Leo manages appointments for his family.</p>
+  </div>
+
+  <figure>
+    <div class="personas">
+
+      <article class="persona">
+        <span class="eyebrow">Solo planner · Design focus</span>
+        <h5>Mia</h5>
+        <p class="profile">Student or working professional · Books for herself</p>
+        <p>Regular dentist, salon and class visits. Booking is quick with familiar providers; changing plans is difficult.</p>
+
+        <div class="persona-details">
+          <div>
+            <span class="eyebrow">When finding a new provider</span>
+            <p>Checks reviews, price and availability first.</p>
+          </div>
+
+          <div>
+            <span class="eyebrow">Needs</span>
+            <p>Times and prices shown before booking; self-service changes and cancellation.</p>
+          </div>
+
+          <div>
+            <span class="eyebrow">Frustrations</span>
+            <p>Repeated messages to find a new time; awkward cancellation conversations.</p>
+          </div>
+
+          <div>
+            <span class="eyebrow">After booking</span>
+            <p>Relies on the provider’s reminder text or email.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="persona">
+        <span class="eyebrow">Family planner</span>
+        <h5>Leo</h5>
+        <p class="profile">Working professional · Books for family</p>
+        <p>Coordinates appointments for himself, partner, child and pet; copies bookings to a shared calendar.</p>
+
+        <div class="persona-details single">
+          <div>
+            <span class="eyebrow">Needs</span>
+            <p>One place for family appointments, automatic calendar updates and clear confirmation of changes.</p>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <figcaption>
+      Fig. 03 · Two research-based personas. Personas represent patterns synthesized from interviews, not individual participants.
+    </figcaption>
+  </figure>
+
+  <div class="opportunities">
+    {opportunities.map(item => (
+      <article class:list={["opportunity", { selected: item.selected }]}>
+        <span class="eyebrow">
+          {item.id}{item.selected ? " · Selected" : ""}
+        </span>
+        <h6>{item.title}</h6>
+        <p>{item.description}</p>
+      </article>
+    ))}
+  </div>
+
+  <p class="narrative">
+    I advocated for information before commitment because missing details can prevent someone from booking at all. Two of us in our three-person team independently selected this opportunity, and we focused on Mia finding a new dentist after moving.
+  </p>
+
+  <div class="design-question">
+    <span class="eyebrow">How might we</span>
+    <p>Show people what they need to decide before asking for their details?</p>
+  </div>
+
+</CaseSection>
+
+<style>
+  h4, h5, h6, p, figure {
+    margin: 0;
+  }
+
+  h4 {
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.22;
+    color: #50405e;
+  }
+
+  .chapter-intro p,
+  .narrative {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.65;
+    color: #29252d;
+  }
+
+  .personas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .persona {
+    background: #fff;
+    border-radius: 6px;
+    padding: 14px 16px;
+    min-width: 0;
+  }
+
+  .eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #50405e;
+  }
+
+  .persona h5 {
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1.15;
+    color: #50405e;
+    margin: 5px 0 8px;
+  }
+
+  .persona p {
+    font-size: 12px;
+    font-weight: 300;
+    line-height: 1.55;
+    color: #29252d;
+  }
+
+  .persona .profile {
+    font-size: 13px;
+    font-weight: 400;
+    margin-bottom: 6px;
+  }
+
+  .persona-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    margin-top: 14px;
+  }
+
+  .persona-details.single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .persona-details .eyebrow {
+    margin-bottom: 4px;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: #64616a;
+  }
+
+  .opportunities {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .opportunity {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 6px;
+    padding: 10px 14px;
+  }
+
+  .opportunity.selected {
+    background: #e1eeee;
+  }
+
+  .opportunity h6 {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #29252d;
+    margin: 5px 0 8px;
+  }
+
+  .opportunity p {
+    font-size: 12px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: #64616a;
+    margin-top: auto;
+  }
+
+  .design-question {
+    background: #e1eeee;
+    border-radius: 6px;
+    padding: 12px 16px;
+  }
+
+  .design-question p {
+    margin-top: 5px;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.4;
+    color: #50405e;
+  }
+
+  @media (--mobile) {
+    .personas,
+    .opportunities {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (--mobile) {
+    .persona-details {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

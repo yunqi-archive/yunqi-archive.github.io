@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import DenslotCaseStudy from '../../components/case-study/DenslotCaseStudy.astro';
 import { getProjects } from '../../lib/projects';
 
 export async function getStaticPaths() {
@@ -77,6 +78,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <h2 class="intro-heading">{data.introHeading}</h2>
       <p class="intro-body">{data.overview || data.description}</p>
 
+      {data.title === "Denslot" && (
+        <p class="project-contribution">
+          Collaborative research and design, individual interaction and visual refinement
+        </p>
+      )}
+
       <div class="project-actions">
         
         <a class="inline-link" href="#case-study">
@@ -87,7 +94,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     <section id="case-study" class="case-study-placeholder">
       <h2 class="case-heading">Case study</h2>
-      {data.caseStudyReady ? (
+      {project.id === "denslot" ? (
+        <DenslotCaseStudy />
+      ) : data.caseStudyReady ? (
         <Content />
       ) : (
         <p class="case-note">Case study coming soon.</p>
@@ -251,7 +260,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     color: #6f6c67;
   }
 
-  @media (max-width: 720px) {
+  @media (--mobile) {
     .project-title {
       font-size: 34px;
     }
@@ -356,7 +365,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     transform: translate(3px, -3px);
   }
 
-  @media (max-width: 760px) {
+  @media (--mobile) {
     .overview-title-row {
       display: contents;
     }
@@ -423,7 +432,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     pointer-events: none;
   }
 
-  @media (min-width: 721px) {
+  @media (--desktop) {
     .overview-title-row {
       position: relative;
       align-items: last baseline;
@@ -454,7 +463,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
   }
 
-  @media (max-width: 720px) {
+  @media (--mobile) {
     .live-link,
     .overview-title-row .live-link {
       font-size: 14px;
@@ -506,7 +515,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     font-size: 14px;
   }
 
-  @media (max-width: 720px) {
+  @media (--mobile) {
     .project-title {
       font-size: 28px;
     }
@@ -609,4 +618,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     text-decoration: none;
   }
 
+
+  .project-contribution {
+    margin: 20px 0 0;
+    font-size: 12px;
+    font-weight: 300;
+    line-height: 1.6;
+    color: #6f6c67;
+  }
 </style>

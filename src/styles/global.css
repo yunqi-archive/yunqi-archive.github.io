@@ -84,3 +84,24 @@ img {
     scroll-behavior: auto;
   }
 }
+
+/* Case study anchor navigation */
+html:has(#case-study:target) {
+  scroll-behavior: smooth;
+}
+
+#case-study {
+  scroll-margin-top: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(#case-study:target) {
+    scroll-behavior: auto;
+  }
+}
+
+/* Case study responsive paragraph widths */
+#case-study p {
+  max-width: none;
+  width: auto;
+}

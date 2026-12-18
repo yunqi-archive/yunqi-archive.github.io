@@ -2,7 +2,7 @@
 title: "Same Life, Different City"
 subtitle: "A Personalized Cost of Living Explorer"
 description: "An interactive explorer that translates personal spending habits into meaningful cost-of-living comparisons across cities."
-category: "Interactive Data Product"
+category: "Data Visualization"
 year: 2026
 coverBackground: "#DFE6E9"
 liveUrl: "https://public.tableau.com/views/SameLifeDifferentCityAPersonalizedCostofLivingExplorer/01?:device=desktop&:embed=yes&:showVizHome=no&:toolbar=top"
@@ -10,7 +10,7 @@ tools: "Tableau, Figma"
 period: "Fall 2026"
 introHeading: "What would your lifestyle cost in another city?"
 overview: "An interactive tool that helps people understand the financial implications of relocating by comparing the cost of maintaining their own lifestyle across cities, rather than relying on a standardized cost-of-living index."
-liveLabel: "Explore live dashboard"
+liveLabel: "Explore dashboard"
 caseStudyReady: false
 featured: true
 draft: false

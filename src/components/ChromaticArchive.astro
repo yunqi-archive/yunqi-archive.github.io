@@ -50,7 +50,7 @@ const palettes = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).ma
 #chromatic-archive .detail-actions button{text-decoration:underline;text-underline-offset:4px}
 #chromatic-archive .status{font-size:10px;color:var(--muted);min-height:15px;margin-top:7px}
 @keyframes ca-appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-@media (max-width:550px){#chromatic-archive .heading{margin-top:56px}
+@media (--mobile){#chromatic-archive .heading{margin-top:56px}
 #chromatic-archive .stage{min-height:300px}
 #chromatic-archive .folder{width:clamp(100px,30vw,145px)}
 #chromatic-archive .detail{grid-template-columns:1fr;gap:20px}
@@ -76,7 +76,7 @@ const palettes = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).ma
 #chromatic-archive .detail{margin-top:24px}
 #chromatic-archive .detail .swatch span{overflow-wrap:anywhere}
 #chromatic-archive .detail .swatch{font-size:9px!important}
-@media (max-width:550px){#chromatic-archive .stage{height:310px}
+@media (--mobile){#chromatic-archive .stage{height:310px}
 #chromatic-archive .folder{width:96px}
 #chromatic-archive .heading{margin-top:48px}}
 #chromatic-archive { --ink:#514e49; --muted:#706f69; --line:#d5d1c9; color:var(--ink); min-width:0; font-weight:300; }
@@ -179,7 +179,7 @@ const palettes = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).ma
 
 /* Compact mobile palette details */
 
-@media (max-width: 700px) {
+@media (--mobile) {
 
   #chromatic-archive .detail {
     min-width: 0;

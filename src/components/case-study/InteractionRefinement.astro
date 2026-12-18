@@ -1,0 +1,508 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const assets = `${base}/images/projects/denslot/refinement`;
+
+const fixes = [
+  {
+    number: "01",
+    title: "Booking entry",
+    screens: [
+      { label: "Original", file: "home-before.svg" },
+      { label: "Revised", file: "home-after.svg" }
+    ],
+    observed: "Four participants tried alternative entry points; one interpreted “cleaning” as house cleaning.",
+    response: "I made the dental context explicit in the reminder and separated the primary action from browsing and rebooking."
+  },
+  {
+    number: "02",
+    title: "Clinic information",
+    screens: [
+      { label: "Original", file: "clinic-before.svg" },
+      { label: "Revised", file: "clinic-after.svg" }
+    ],
+    observed: "One participant found the clinic details page crowded and difficult to scan.",
+    response: "I grouped price, duration, inclusions and insurance billing, placing available times directly below."
+  },
+  {
+    number: "03",
+    title: "Keeping selections consistent",
+    category: "Cost continuity",
+    screens: [
+      { label: "Original · Add-ons", file: "addons-before.svg" },
+      { label: "Original · Review", file: "review-before.svg" },
+      { label: "Revised · Add-ons", file: "addons-after.svg" },
+      { label: "Revised · Review", file: "review-after.svg" }
+    ],
+    observed: "Two participants selected extras without noticing inconsistencies in the booking summary. After $60 X-rays were selected, the total stayed at $120; a selected free whitening consultation was also missing from review.",
+    response: "I revised the flow to carry selected add-ons and itemized costs into review and confirmation.",
+    note: "Original screenshots show the default state, not the selection observed in testing. Revised screenshots are not retest evidence."
+  }
+];
+---
+
+<div class="refinement-list">
+  {fixes.map(fix => (
+    <figure class:list={["fix-card", {wide: fix.screens.length === 4}]}>
+      <div class="fix-layout">
+        <div class="visual-group">
+          <div class="screen-grid">
+            {fix.screens.map(screen => (
+              <div class="screen">
+                <span class="screen-label">{screen.label}</span>
+                <div class:list={["screen-surface", {
+                  revised: screen.label.startsWith("Revised")
+                }]}>
+                  <img
+                    src={`${assets}/${screen.file}`}
+                    alt={`${fix.title} — ${screen.label}`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {fix.number === "03" && (
+            <p class="note">Illustrative total: $120 + $60 = $180.</p>
+          )}
+        </div>
+
+        <div class="fix-context">
+      <div class="fix-heading">
+        <span class="eyebrow">
+          Fix {fix.number} · {fix.category || fix.title}
+        </span>
+        <h5>{fix.title}</h5>
+      </div>
+
+
+          <div>
+            <span class="eyebrow">What we observed</span>
+            <p>{fix.observed}</p>
+          </div>
+          <div>
+            <span class="eyebrow">Design response</span>
+            <p>{fix.response}</p>
+          </div>
+        </div>
+      </div>
+
+      {fix.note && (
+        <figcaption>{fix.note}</figcaption>
+      )}
+    </figure>
+  ))}
+
+  <p class="conclusion">
+    Smaller changes clarified terminology and sorting options,
+    and carried a selected appointment time forward.
+  </p>
+</div>
+
+<style>
+  .refinement-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .fix-card {
+    margin: 0;
+    padding: 16px;
+    background: #fff;
+    border-radius: 6px;
+    min-width: 0;
+  }
+
+  .fix-heading {
+    margin-bottom: 14px;
+  }
+
+  .eyebrow {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #50405e;
+  }
+
+  h5 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.4;
+    color: #29252d;
+  }
+
+  .fix-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 24px;
+    align-items: center;
+  }
+
+  .visual-group,
+  .screen,
+  .fix-context {
+    min-width: 0;
+  }
+
+  .screen-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .screen-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: center;
+    color: #64616a;
+  }
+
+  .screen-surface {
+    padding: 8px;
+    background: #f3f2ef;
+    border-radius: 5px;
+  }
+
+  .screen-surface.revised {
+    background: #e1eeee;
+  }
+
+  .screen-surface img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+  }
+
+  .fix-context {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  p {
+    margin: 0;
+    width: auto;
+    max-width: none;
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 1.6;
+    color: #29252d;
+  }
+
+  .wide .fix-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .wide .screen-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .wide .fix-context {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .note,
+  figcaption {
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: #64616a;
+  }
+
+  .conclusion {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  @media (--mobile) {
+    .fix-layout,
+    .wide .fix-context {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .fix-card {
+      padding: 12px;
+    }
+
+    .screen-grid {
+      gap: 8px;
+    }
+
+    .screen-surface {
+      padding: 5px;
+    }
+
+    .wide .screen-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Compact iteration layout */
+  .fix-card {
+    padding: 16px;
+  }
+
+  .fix-layout {
+    grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: center;
+  }
+
+  .screen-grid {
+    gap: 10px;
+  }
+
+  .screen-surface {
+    padding: 3px;
+    border-radius: 5px;
+    background: #f6f5f3;
+  }
+
+  .screen-surface.revised {
+    background: #e1eeee;
+  }
+
+  .screen-surface img {
+    width: 100%;
+    max-width: 154px;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  .fix-heading {
+    margin: 0;
+  }
+
+  .fix-context {
+    gap: 16px;
+  }
+
+  .wide .visual-group {
+    width: 100%;
+    max-width: 670px;
+    margin: 0 auto;
+  }
+
+  .wide .fix-context {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+  }
+
+  .wide .fix-heading {
+    grid-column: 1 / -1;
+  }
+
+  @media (--mobile) {
+    .fix-card {
+      padding: 12px;
+    }
+
+    .fix-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .visual-group {
+      width: 100%;
+      max-width: 330px;
+      margin: 0 auto;
+    }
+
+    .wide .visual-group {
+      max-width: 330px;
+    }
+
+    .wide .fix-context {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+
+  /* Two compact cards + one full-width comparison */
+  .refinement-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    align-items: stretch;
+  }
+
+  .fix-card {
+    padding: 16px;
+  }
+
+  .fix-card:not(.wide) .fix-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .fix-card:not(.wide) .visual-group {
+    width: 100%;
+    max-width: 330px;
+    margin: 0 auto;
+  }
+
+  .fix-card:not(.wide) .fix-context {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .wide .fix-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+  }
+
+  .wide .visual-group {
+    width: 100%;
+    max-width: 670px;
+    margin: 0 auto;
+  }
+
+  .wide .screen-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .wide .fix-context {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .screen-surface img {
+    width: 100%;
+    max-width: 154px;
+    height: auto;
+  }
+
+  .conclusion {
+    grid-column: 1 / -1;
+  }
+
+  @media (--mobile) {
+    .wide .fix-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+
+  @media (--mobile) {
+    .refinement-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fix-card {
+      padding: 12px;
+    }
+
+    .wide .visual-group {
+      max-width: 330px;
+    }
+
+    .wide .screen-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* COMPACT-DESKTOP */
+  @media (--compact) {
+    .wide .fix-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .wide .visual-group {
+      width: 100%;
+      max-width: 670px;
+    }
+
+    .wide .screen-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .wide .fix-context {
+      width: 100%;
+      max-width: none;
+    }
+  }
+  /* END-COMPACT-DESKTOP */
+
+
+  /* REFINEMENT-CONTENT-ORDER */
+
+  .fix-card:not(.wide) .fix-layout {
+    flex: 1;
+  }
+
+  .fix-card:not(.wide) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fix-card:not(.wide) .fix-context {
+    order: -1;
+  }
+
+  .fix-card:not(.wide) .visual-group {
+    margin-top: auto;
+  }
+
+  @media (--compact) {
+    .wide .fix-context {
+      grid-row: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 24px;
+    }
+
+    .wide .fix-heading {
+      grid-column: 1 / -1;
+    }
+
+    .wide .visual-group {
+      grid-row: 2;
+    }
+  }
+
+  @media (--mobile) {
+    .wide .fix-context {
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wide .visual-group {
+      grid-row: 2;
+    }
+  }
+
+  /* END-REFINEMENT-CONTENT-ORDER */
+
+</style>

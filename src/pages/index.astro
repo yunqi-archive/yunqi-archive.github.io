@@ -198,7 +198,7 @@ const projects = await getFeaturedProjects();
     color: var(--color-muted);
   }
 
-  @media (max-width: 700px) {
+  @media (--mobile) {
     .hero {
       padding-block: 206px 124px;
     }
@@ -362,7 +362,7 @@ const projects = await getFeaturedProjects();
   }
 
   /* Mobile */
-  @media (max-width: 720px) {
+  @media (--mobile) {
     .hero-chromatic-aura {
       --artleft: 21%;
     }

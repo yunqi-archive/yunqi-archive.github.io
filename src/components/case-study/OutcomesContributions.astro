@@ -1,0 +1,263 @@
+---
+import CaseSection from './CaseSection.astro';
+
+const outcomes = [
+  {
+    title: "Flexible discovery & scheduling",
+    description: "Multiple booking entry points, personalized priorities and flexible appointment selection."
+  },
+  {
+    title: "Before confirming",
+    description: "Clearer clinic information, pricing, insurance coverage and cost continuity."
+  },
+  {
+    title: "After booking",
+    description: "A clear confirmation with appointment details and next steps."
+  }
+];
+
+const contributions = [
+  {
+    title: "Research & discovery",
+    description: "Reviewed four solutions, conducted two interviews, led research context and contributed to methodology and synthesis."
+  },
+  {
+    title: "Design & prototyping",
+    description: "Proposed the information-before-booking opportunity, explored concepts, mapped the confirmation flow and designed add-ons, review and confirmation screens."
+  },
+  {
+    title: "Usability testing",
+    description: "Co-planned and piloted the study, moderated two sessions, documented observations and synthesized findings with the team."
+  },
+  {
+    title: "Interaction & visual refinement",
+    description: "Refined interactions, explored visual directions, sought feedback and checked visual hierarchy."
+  }
+];
+---
+
+<CaseSection number="06" title="Outcomes & Contributions">
+
+  <p class="section-intro">
+    The final interactive prototype supports a dental cleaning journey from discovery to confirmation, with clearer information before booking and greater control over decisions.
+  </p>
+
+  <div class="outcomes-group">
+    <h4>Final experience</h4>
+
+    <div class="outcomes-grid">
+      {outcomes.map(item => (
+        <div class="outcome-item">
+          <h5>{item.title}</h5>
+          <p>{item.description}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="prototype-action">
+      <a
+        class="prototype-link"
+        href="https://www.figma.com/proto/82V2dLhhvqYsTlA9LolROv/INF1611_LEC5102_A6_YunqiLiu_FinalPrototype_2026-12-06.fig?node-id=2091-661&p=f&t=oppkhnDygtQVZoEe-0&scaling=scale-down&content-scaling=fixed&page-id=2054%3A1142&starting-point-node-id=2091%3A661"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Explore prototype <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+  </div>
+
+  <div class="contributions-group">
+    <h4>My contributions</h4>
+
+    <div class="contributions-grid">
+      {contributions.map(item => (
+        <div class="outcome-item">
+          <h5>{item.title}</h5>
+          <p>{item.description}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="scope">
+    <span class="eyebrow">Scope & limitations</span>
+    <p>
+      Denslot is a concept, not a live booking service. Real clinic availability, insurance calculations and external integrations would require further development. The revised experience has not yet undergone a second formal round of usability testing.
+    </p>
+  </div>
+
+</CaseSection>
+
+<style>
+  p, h4, h5 {
+    margin: 0;
+  }
+
+  p {
+    width: auto;
+    max-width: none;
+    font-weight: 300;
+    line-height: 1.65;
+    color: #29252d;
+  }
+
+  .section-intro {
+    font-size: 14px;
+  }
+
+  h4 {
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.4;
+    color: #50405e;
+  }
+
+  h5 {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #29252d;
+  }
+
+  .outcomes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .contributions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+  }
+
+  .outcome-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .outcome-item p {
+    font-size: 12px;
+  }
+
+  .scope {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: #50405e;
+  }
+
+  .scope p {
+    font-size: 12px;
+    color: #64616a;
+  }
+
+  @media (--compact) {
+    .outcomes-grid {
+      gap: 16px;
+    }
+
+    .contributions-grid {
+      gap: 14px 20px;
+    }
+  }
+
+  @media (--mobile) {
+    .outcomes-grid,
+    .contributions-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+
+  .prototype-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+
+  .prototype-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border: 1px solid #c9c4c0;
+    border-radius: 999px;
+    background: transparent;
+    color: #50405e;
+    font-size: 12px;
+    font-weight: 300;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: background-color 180ms ease,
+                border-color 180ms ease;
+  }
+
+  .prototype-link:hover {
+    background-color: #e1eeee;
+    border-color: #a5b9ae;
+  }
+
+  .prototype-link:focus-visible {
+    outline: 2px solid #50405e;
+    outline-offset: 3px;
+  }
+
+  .prototype-link span {
+    font-size: 13px;
+  }
+
+
+  /* VERTICAL-DIVIDERS */
+
+  @media (--desktop) {
+    .outcomes-grid > .outcome-item:not(:first-child) {
+      position: relative;
+    }
+
+    .outcomes-grid > .outcome-item:not(:first-child)::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -10px;
+      width: 1px;
+      background: #d9d6d1;
+    }
+
+    .contributions-grid {
+      position: relative;
+    }
+
+    
+    
+
+    
+    
+  }
+
+  @media (--compact) {
+    .outcomes-grid > .outcome-item:not(:first-child)::before {
+      left: -8px;
+    }
+  }
+
+  /* END-VERTICAL-DIVIDERS */
+
+  @media (--compact) {
+    
+  }
+
+</style>

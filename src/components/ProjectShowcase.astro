@@ -145,7 +145,7 @@ const href = `${base}/work/${project.id}/#project-start`;
     font-size: 14px;
   }
 
-  @media (max-width: 700px) {
+  @media (--mobile) {
     .showcase, .showcase.reverse {
       grid-template-columns: 1fr;
       grid-template-areas: "copy" "cover";
@@ -423,7 +423,7 @@ const href = `${base}/work/${project.id}/#project-start`;
 
   /* Mobile: pigment extends upward from cover */
 
-  @media (max-width: 700px) {
+  @media (--mobile) {
     .showcase,
     .showcase.reverse {
       --pigment-flip: 1;

@@ -1,0 +1,372 @@
+---
+import CaseSection from './CaseSection.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const assets = `${base}/images/projects/denslot`;
+
+const concepts = [
+  [
+    "Home",
+    "Reminder + price first",
+    "Name search + map",
+    "Multiple explained entry points",
+    "Reminder first, without losing alternative entry points. My proposed “Browse all services” option, with descriptive text, complements the primary action."
+  ],
+  [
+    "Select provider & time",
+    "Date row + time groups",
+    "Earliest slots first",
+    "Provider → date → time",
+    "My selection sequence simplifies decision-making, while the options to choose any dentist or explore other clinics prevent dead ends."
+  ],
+  [
+    "Review & confirm",
+    "Price first",
+    "Contact + details check",
+    "Four editable sections",
+    "My four editable sections improve scanability while incorporating the team’s contact and payment details."
+  ]
+];
+---
+
+<CaseSection number="03" title="Design & Prototyping">
+
+  <div class="chapter-intro">
+    <h4>Ideation & prototyping</h4>
+    <p>We mapped the booking journey, explored concepts individually and combined ideas in a shared grayscale prototype. Design feedback led us to introduce personalized priorities before clinic results while retaining multiple booking entry points.</p>
+  </div>
+
+  <figure>
+    <div class="figure-heading">
+      <span class="eyebrow">Ideation & design decisions</span>
+      <h4>Exploring three ways forward</h4>
+      <p>The team combined useful elements from different concepts rather than choosing one designer’s entire proposal.</p>
+    </div>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Design concept comparison">
+      <table>
+        <colgroup>
+          <col style="width:16%">
+          <col style="width:19%">
+          <col style="width:19%">
+          <col style="width:19%">
+          <col style="width:27%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Screen</th>
+            <th scope="col">Concept A</th>
+            <th scope="col">Concept B</th>
+            <th scope="col">Concept C · My ideas</th>
+            <th scope="col">Chosen direction</th>
+          </tr>
+        </thead>
+        <tbody>
+          {concepts.map(row => (
+            <tr>
+              <th scope="row">{row[0]}</th>
+              {row.slice(1).map((cell, index) => (
+                <td class:list={{ chosen: index === 3 }}>
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <figcaption>
+      Fig. 04 · Three selected design trade-offs.
+      Concept A: Queenii; Concept B: Yujian; Concept C: Yunqi.
+    </figcaption>
+  </figure>
+
+  <figure>
+    <div class="figure-heading">
+      <span class="eyebrow">User flow</span>
+      <h4>Mia books a cleaning at a new clinic.</h4>
+      <p>Six core actions across eight screens, with optional entry points and alternative routes.</p>
+    </div>
+
+    <div class="flow-layout">
+      <div class="flow-visual">
+        <img
+            src={`${assets}/user-flow.svg`}
+            alt="Original Denslot booking flow before usability testing."
+            loading="lazy"
+            decoding="async"
+          />
+        <figcaption>
+          Fig. 05 · Initial booking flow.
+          
+        </figcaption>
+      </div>
+
+      <div class="flow-context">
+        <span class="eyebrow">
+          Designing for different booking habits
+        </span>
+
+        <p>Someone returning to a familiar dentist may simply want to rebook, while someone looking for a new clinic may need to compare options.</p>
+
+        <p>The homepage accommodates both. For a new provider, personalized priorities and comparison tools narrow the options. An editable review keeps earlier decisions open until confirmation.</p>
+
+        <p>Cost was a key design priority for me: people should understand potential expenses before committing to dental care.</p>
+      </div>
+    </div>
+  </figure>
+
+  <figure>
+    <div class="figure-heading">
+      <h4>Initial prototype</h4>
+    </div>
+
+    <div class="asset-scroll prototype" tabindex="0" role="region" aria-label="Initial grayscale prototype">
+      <img
+        src={`${assets}/initial-prototype.svg`}
+        alt="Eight grayscale Denslot prototype screens across the Discover, Select and Confirm stages."
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+
+    <figcaption>Fig. 06 · Grayscale prototype used in usability testing.</figcaption>
+  </figure>
+
+</CaseSection>
+
+<style>
+  h4, p, figure {
+    margin: 0;
+  }
+
+  h4 {
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.3;
+    color: #50405e;
+  }
+
+  p {
+    width: auto;
+    max-width: none;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.65;
+    color: #29252d;
+  }
+
+  figure {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .figure-heading {
+    margin-bottom: 12px;
+  }
+
+  .eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #50405e;
+  }
+
+  .table-scroll,
+  .asset-scroll {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 680px;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0 6px;
+    text-align: left;
+  }
+
+  thead th {
+    padding: 4px 12px;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: #64616a;
+  }
+
+  thead th:last-child {
+    color: #50405e;
+  }
+
+  tbody th,
+  tbody td {
+    padding: 10px 12px;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 300;
+    line-height: 1.55;
+    vertical-align: top;
+    overflow-wrap: break-word;
+    color: #29252d;
+  }
+
+  tbody th {
+    font-weight: 400;
+    border-radius: 6px 0 0 6px;
+  }
+
+  tbody td:last-child {
+    border-radius: 0 6px 6px 0;
+  }
+
+  tbody td.chosen {
+    background: #e6dde9;
+  }
+
+  .asset-scroll img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: #64616a;
+  }
+
+  @media (--mobile) {
+    .asset-scroll img {
+      min-width: 680px;
+    }
+
+    .prototype img {
+      min-width: 960px;
+    }
+  }
+
+  .flow-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .flow-visual,
+  .flow-context {
+    min-width: 0;
+  }
+
+  
+
+  .flow-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .flow-context {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .flow-context p {
+    width: auto;
+    max-width: none;
+  }
+
+  
+
+  @media (--mobile) {
+    .flow-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+  }
+
+  /* Compact comparison table */
+  table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-spacing: 0 4px;
+  }
+
+  thead th {
+    padding: 4px 10px;
+    overflow-wrap: anywhere;
+  }
+
+  tbody th,
+  tbody td {
+    padding: 8px 10px;
+    font-size: 11px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  /* Fluid figure scaling */
+  .table-scroll,
+  .asset-scroll {
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .asset-scroll img,
+  .prototype img {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+  }
+
+  @media (--mobile) {
+    thead th {
+      padding: 4px;
+      font-size: 9px;
+    }
+
+    tbody th,
+    tbody td {
+      padding: 6px 4px;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .asset-scroll img,
+    .prototype img {
+      min-width: 0;
+      width: 100%;
+    }
+  }
+
+  /* COMPACT-DESKTOP */
+  @media (--compact) {
+    .flow-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .flow-context {
+      width: 100%;
+      max-width: none;
+    }
+  }
+  /* END-COMPACT-DESKTOP */
+
+</style>

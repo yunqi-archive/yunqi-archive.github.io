@@ -1,0 +1,287 @@
+---
+import CaseSection from './CaseSection.astro';
+import InteractionRefinement from './InteractionRefinement.astro';
+
+const outcomes = [
+  {
+    label: "Booking completion",
+    description: "Completed independently, with no failures.",
+    count: 6
+  },
+  {
+    label: "Checked price",
+    description: "Participants who viewed pricing information.",
+    count: 3
+  },
+  {
+    label: "Saw coverage, not price",
+    description: "Noticed insurance coverage without checking price.",
+    count: 2
+  },
+  {
+    label: "Checked neither",
+    description: "Did not check price or insurance coverage.",
+    count: 1
+  }
+];
+---
+
+<CaseSection number="04" title="Testing & Refinement">
+
+  <div class="chapter-intro">
+    <h4>Usability testing</h4>
+    <p>In six moderated usability sessions, adults who had booked their own dental appointment within the previous six months were asked to book the soonest available cleaning near a new address.</p>
+    <p>We evaluated independent booking completion and whether users could find price and insurance information before confirming.</p>
+  </div>
+
+  <figure>
+    <div class="outcome-grid">
+      {outcomes.map((item, index) => (
+        <div class:list={["outcome-card", {highlight: index === 0}]}>
+          <div class="card-title">{item.label}</div>
+          <p class="card-description">{item.description}</p>
+          <div class="card-result">
+            <div class="participant-bars" aria-hidden="true">
+              {Array.from({length: 6}, (_, i) => (
+                <span class:list={{filled: i < item.count}}></span>
+              ))}
+            </div>
+            <span class="card-count">{item.count}/6</span>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="outcome-note">No estimated price after insurance was shown.</p>
+
+    <figcaption>Fig. 07 · Six moderated usability sessions. Counts are descriptive; moderator hints and prototype limits affected some observations.</figcaption>
+  </figure>
+
+  <p>Completion did not guarantee cost awareness. We identified 13 findings across six sessions, including recurring issues with interactions that had seemed clear to the team.</p>
+
+  <div class="chapter-intro">
+    <h4>Interaction refinement</h4>
+    <p>I prioritized three evidence-based improvements to the existing booking experience rather than introducing new features.</p>
+  </div>
+
+  <InteractionRefinement />
+
+</CaseSection>
+
+<style>
+  h4, p, figure {
+    margin: 0;
+  }
+
+  h4 {
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.3;
+    color: #50405e;
+  }
+
+  p {
+    width: auto;
+    max-width: none;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.65;
+    color: #29252d;
+  }
+
+  .chapter-intro p + p {
+    margin-top: 10px;
+  }
+
+  figure {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .study-outcomes {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    gap: 24px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+  }
+
+  .eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #50405e;
+  }
+
+  .metric {
+    font-size: 44px;
+    font-weight: 300;
+    line-height: 1.1;
+    color: #50405e;
+    margin-bottom: 10px;
+  }
+
+  .metric-description {
+    font-size: 13px;
+    color: #64616a;
+  }
+
+  .segments {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .segments span {
+    height: 9px;
+    border-radius: 2px;
+  }
+
+  .completion-segments {
+    margin-top: 12px;
+  }
+
+  .completion-segments span {
+    height: 16px;
+  }
+
+  .awareness {
+    min-width: 0;
+    padding-left: 24px;
+    border-left: 1px solid #e5e1dc;
+  }
+
+  .outcome + .outcome {
+    margin-top: 8px;
+  }
+
+  .outcome-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 300;
+    line-height: 1.4;
+    color: #29252d;
+  }
+
+  .outcome-label span:last-child {
+    color: #50405e;
+    white-space: nowrap;
+  }
+
+  .small-note {
+    margin-top: 12px;
+    font-size: 11px;
+    color: #64616a;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: #64616a;
+  }
+
+  @media (--mobile) {
+    .study-outcomes {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 16px;
+      gap: 18px;
+    }
+
+    .awareness {
+      padding-left: 0;
+      padding-top: 16px;
+      border-left: none;
+      border-top: 1px solid #e5e1dc;
+    }
+
+    .metric {
+      font-size: 38px;
+    }
+  }
+
+  .outcome-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+
+  .outcome-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 10px 14px;
+    background: #fff;
+    border-radius: 6px;
+  }
+
+  .outcome-card.highlight {
+    background: #e1eeee;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #29252d;
+  }
+
+  .card-description {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64616a;
+  }
+
+  .card-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 10px;
+  }
+
+  .participant-bars {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .participant-bars span {
+    height: 3px;
+    border-radius: 3px;
+    background: #eeedeb;
+  }
+
+  .participant-bars span.filled {
+    background: #b5aac8;
+  }
+
+  .card-count {
+    font-size: 14px;
+    color: #50405e;
+    white-space: nowrap;
+  }
+
+  .outcome-note {
+    margin-top: 10px;
+    font-size: 11px;
+    color: #64616a;
+  }
+
+  @media (--mobile) {
+    .outcome-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

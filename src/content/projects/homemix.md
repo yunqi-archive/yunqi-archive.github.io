@@ -2,7 +2,7 @@
 title: "HomeMix"
 subtitle: "Making Home Mixology More Accessible"
 description: "Making Home Mixology More Accessible"
-category: "Interactive Web Application"
+category: "Web Design & Development"
 year: 2026
 
 cover: "images/projects/homemix/cover.png"

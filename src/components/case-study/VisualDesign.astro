@@ -1,0 +1,853 @@
+---
+import CaseSection from './CaseSection.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const assets = `${base}/images/projects/denslot/visual-design`;
+
+const directions = [
+  {
+    number: "01",
+    name: "Clinical Precision",
+    character: "Clean · Precise · Professional · Reliable",
+    typography: "Inter · 400 / 500 / 600",
+    colors: ["#EFF2F4", "#FFFFFF", "#DFE8EF", "#8CA5BA", "#2F4D61", "#202D36"]
+  },
+  {
+    number: "02",
+    name: "Contemporary Editorial",
+    character: "Personal · Efficient · Refined · Empowering",
+    typography: "Lora + DM Sans · 400 / 500",
+    colors: ["#F8F5F2", "#FFFFFF", "#E6DDE9", "#C3B4D0", "#50405E", "#29252D"]
+  },
+  {
+    number: "03",
+    name: "Soft Clinical",
+    character: "Fresh · Clean · Gentle · Reassuring",
+    typography: "Nunito Sans · 400 / 500",
+    colors: ["#EFF2F2", "#FFFFFF", "#DEF0F1", "#7DC9C9", "#D0EAEB", "#254E51", "#263638"]
+  },
+  {
+    number: "04",
+    name: "Serene Harmony",
+    character: "Calm · Personal · Fresh · Contemporary",
+    typography: "DM Sans · 400 / 500",
+    colors: ["#F1F3F3", "#FFFFFF", "#E1EEEE", "#7DC9C9", "#E6DDE9", "#B8ACCC", "#50405E", "#29252D"]
+  }
+];
+---
+
+<CaseSection number="05" title="Visual Design">
+
+  <p>Three visual directions explored the balance between personal warmth and clinical clarity. Contemporary Editorial felt distinctive but risked suggesting a beauty service; Soft Clinical communicated dental care more immediately.</p>
+
+  <figure>
+    <h4>Art direction</h4>
+
+    <div class="direction-grid">
+      {directions.map(direction => (
+        <article class:list={["direction-card", {
+          selected: direction.number === "04"
+        }]}>
+
+          <div class="screens">
+            <img
+              src={`${assets}/screens-${direction.number}.svg`}
+              alt={`${direction.name}: homepage and clinic details`}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+
+          <div class="direction-info">
+            <span class="eyebrow">
+              {direction.number} · {direction.number === "04" ? "Final direction" : "Exploration"}
+            </span>
+
+            <h5>{direction.name}</h5>
+
+            <p class="character">{direction.character}</p>
+
+            <div class="detail">
+              <span class="eyebrow">Typography</span>
+              <p>{direction.typography}</p>
+            </div>
+
+            <div class="detail">
+              <span class="eyebrow">Colour palette</span>
+              <div class="palette">
+                {direction.colors.map(color => (
+                  <span
+                    class="swatch"
+                    style={`background-color: ${color}`}
+                    title={color}
+                    aria-label={color}
+                  ></span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+        </article>
+      ))}
+    </div>
+
+    <figcaption>
+      Explorations of colour, typography and interface styling.
+    </figcaption>
+  </figure>
+
+  <p>Informal feedback from friends helped shape Serene Harmony: teal establishes the healthcare context, while purple identifies appointment-related actions.</p>
+
+
+  <figure class="visual-validation">
+    <h4>Visual hierarchy checks</h4>
+
+    <div class="validation-layout">
+      <div class="validation-screens">
+        {[
+          { file: "original.svg", label: "Original" },
+          { file: "squint.svg", label: "Squint simulation" },
+          { file: "grayscale.svg", label: "Grayscale" }
+        ].map(screen => (
+          <div class="validation-screen">
+            <img
+              src={`${assets}/${screen.file}`}
+              alt={`Homepage — ${screen.label}`}
+              loading="lazy"
+              decoding="async"
+            />
+            <span>{screen.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <div class="validation-context">
+        <div>
+          <span class="eyebrow">Visual hierarchy</span>
+          <p>Squint and grayscale checks helped evaluate whether key information and primary actions remained distinguishable when visual detail or colour was reduced.</p>
+        </div>
+
+        <div>
+          <span class="eyebrow">Colour roles</span>
+          <div class="validation-pair">
+            <span style="background:#29252D"></span>
+            <span style="background:#F1F3F3"></span>
+            <p>Text and canvas</p>
+          </div>
+          <div class="validation-pair">
+            <span style="background:#FFFFFF"></span>
+            <span style="background:#50405E"></span>
+            <p>Primary action</p>
+          </div>
+          <div class="validation-pair">
+            <span style="background:#E1EEEE"></span>
+            <span style="background:#E6DDE9"></span>
+            <p>Care and appointment surfaces</p>
+          </div>
+        </div>
+
+        <div>
+          <span class="eyebrow">Typography audit</span>
+          <div class="validation-metric">11px</div>
+          <p>Minimum prototype text size</p>
+        </div>
+      </div>
+    </div>
+
+    <figcaption>Visual hierarchy checks using the final homepage design.</figcaption>
+  </figure>
+
+  <p>Feedback also highlighted how muted colours can make important elements difficult to distinguish. I retained soft surfaces while strengthening the hierarchy of key information, primary actions and selected states.</p>
+
+
+  <figure class="accessibility-validation">
+    <h4>Accessibility validation</h4>
+
+    <p>I audited small-text foreground and background colour pairs (11–14 px) across all nine final prototype screens. All 240 assessed text fragments met the WCAG 2.2 AAA normal-text contrast threshold of 7:1.</p>
+
+    <div class="audit-card">
+      <div class="audit-results">
+        <span class="eyebrow">Screen-by-screen results</span>
+        <p class="audit-description">Passed / assessed small-text fragments · AAA</p>
+
+        <div class="audit-tables">
+          {[
+            [
+              ["Home", 19],
+              ["All Services", 15],
+              ["What Matters Most", 18],
+              ["Compare Clinics", 32],
+              ["Clinic Details", 23]
+            ],
+            [
+              ["Select Provider & Time", 61],
+              ["Add-ons", 24],
+              ["Review & Confirm", 26],
+              ["Booked", 22],
+              ["Total", 240]
+            ]
+          ].map(group => (
+            <table class="audit-table" aria-label="Passed and assessed text fragments">
+              <tbody>
+                {group.map(([name, count]) => (
+                  <tr class:list={[{ "audit-total": name === "Total" }]}>
+                    <th scope="row">{name}</th>
+                    <td>{count}/{count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
+        </div>
+      </div>
+
+      <div class="audit-contrast">
+        <span class="eyebrow">Text contrast</span>
+        <p class="audit-description">14 observed colour pairs</p>
+
+        <div class="audit-pairs">
+          <div class="audit-pair">
+            <span class="audit-pair-name">
+      <span class="audit-swatches" aria-hidden="true">
+        <span style="background:#50405E"></span>
+        <span style="background:#E6DDE9"></span>
+      </span>
+      <span>Violet on lavender</span>
+    </span>
+            <span class="audit-ratio">7.10:1</span>
+          </div>
+
+          <div class="audit-pair">
+            <span class="audit-pair-name">
+      <span class="audit-swatches" aria-hidden="true">
+        <span style="background:#29252D"></span>
+        <span style="background:#FFFFFF"></span>
+      </span>
+      <span>Ink on white</span>
+    </span>
+            <span class="audit-ratio">15.03:1</span>
+          </div>
+        </div>
+
+        <p class="audit-threshold">
+          Observed minimum and maximum · AAA normal-text threshold · 7:1
+        </p>
+      </div>
+    </div>
+
+    <figcaption>Static text contrast only. Four fragments behind a modal backdrop were excluded. This does not establish full WCAG AAA conformance.</figcaption>
+  </figure>
+
+</CaseSection>
+
+<style>
+  p, figure, h4, h5 {
+    margin: 0;
+  }
+
+  p {
+    width: auto;
+    max-width: none;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.65;
+    color: #29252d;
+  }
+
+  h4 {
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 300;
+    color: #50405e;
+  }
+
+  .direction-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+
+  .direction-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    background: #fff;
+    border-radius: 6px;
+    min-width: 0;
+  }
+
+  .direction-card.selected {
+    background: #e1eeee;
+  }
+
+  .screens {
+    width: 100%;
+    max-width: 290px;
+    min-width: 0;
+    margin: 0 auto;
+  }
+
+  .screens img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  .direction-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: #50405e;
+  }
+
+  h5 {
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.3;
+    color: #29252d;
+  }
+
+  .direction-info p {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .detail {
+    margin-top: 8px;
+  }
+
+  .detail .eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .palette {
+    display: flex;
+    gap: 3px;
+    width: 100%;
+  }
+
+  .swatch {
+    flex: 1;
+    min-width: 0;
+    height: 22px;
+    border: 1px solid rgba(41, 37, 45, .08);
+    border-radius: 2px;
+    box-sizing: border-box;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: #64616a;
+  }
+
+  @media (--mobile) {
+    .direction-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .direction-card {
+      grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+      gap: 24px;
+    }
+  }
+
+  @media (--mobile) {
+    .direction-card {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px;
+      gap: 16px;
+    }
+
+    .palette {
+      max-width: 290px;
+    }
+  }
+
+  /* COMPACT-DESKTOP */
+  @media (--compact) {
+    .direction-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .direction-card {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      align-items: start;
+      gap: 16px;
+    }
+
+    .screens {
+      width: 100%;
+      max-width: 290px;
+    }
+
+    .direction-info {
+      width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .palette {
+      width: 100%;
+    }
+  }
+  /* END-COMPACT-DESKTOP */
+
+  /* COMPACT-DIRECTION-ORDER */
+  @media (--compact) {
+    .direction-card .direction-info {
+      grid-row: 1;
+    }
+
+    .direction-card .screens {
+      grid-row: 2;
+      align-self: end;
+    }
+
+    .direction-card {
+      grid-template-rows: 1fr auto;
+    }
+  }
+
+
+
+  /* DIRECTION-TYPOGRAPHY-REFINEMENT */
+
+  .direction-info {
+    gap: 5px;
+  }
+
+  .direction-info h5 {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .direction-info p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .direction-info .eyebrow {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .direction-info .detail {
+    margin-top: 5px;
+  }
+
+  .direction-info .detail .eyebrow {
+    margin-bottom: 4px;
+  }
+
+  .direction-info .swatch {
+    height: 16px;
+  }
+
+  /* END-DIRECTION-TYPOGRAPHY-REFINEMENT */
+
+
+  /* VISUAL-VALIDATION */
+
+  .validation-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+    background: #fff;
+    border-radius: 6px;
+    padding: 16px;
+  }
+
+  .validation-screens {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .validation-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .validation-screen img {
+    display: block;
+    width: 100%;
+    max-width: 180px;
+    height: auto;
+    border-radius: 5px;
+  }
+
+  .validation-screen > span {
+    font-size: 11px;
+    text-align: center;
+    color: #64616a;
+  }
+
+  .validation-context {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .validation-context .eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .validation-context p {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .validation-pair {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .validation-pair > span {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border: 1px solid #29252d15;
+    border-radius: 2px;
+  }
+
+  .validation-pair p {
+    margin-left: 6px;
+  }
+
+  .validation-metric {
+    font-size: 24px;
+    font-weight: 300;
+    color: #50405e;
+  }
+
+  @media (--compact) {
+    .validation-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .validation-context {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  @media (--mobile) {
+    .validation-layout {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px;
+      gap: 16px;
+    }
+
+    .validation-context {
+      gap: 14px;
+    }
+
+    .validation-screens {
+      gap: 6px;
+    }
+  }
+
+  /* END-VISUAL-VALIDATION */
+
+
+  /* ACCESSIBILITY-VALIDATION */
+
+  .accessibility-validation > p {
+    margin-bottom: 14px;
+  }
+
+  .audit-card {
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 16px;
+    background: #fff;
+    border-radius: 6px;
+    align-items: start;
+  }
+
+  .audit-results,
+  .audit-contrast {
+    min-width: 0;
+  }
+
+  .audit-description {
+    font-size: 11px;
+    line-height: 1.5;
+    color: #64616a;
+    margin: 4px 0 8px;
+  }
+
+  .audit-tables {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    font-size: 11px;
+    line-height: 1.45;
+    color: #29252d;
+  }
+
+  .audit-table tr {
+    border-bottom: 1px solid #e5e2dd;
+  }
+
+  .audit-table th,
+  .audit-table td {
+    padding: 6px 0;
+    font-size: 11px;
+    font-weight: 300;
+    vertical-align: middle;
+  }
+
+  .audit-table th {
+    text-align: left;
+    padding-right: 8px;
+  }
+
+  .audit-table td {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .audit-table .audit-total th,
+  .audit-table .audit-total td {
+    font-weight: 500;
+    color: #50405e;
+  }
+
+  .audit-contrast {
+    border-left: 1px solid #e5e2dd;
+    padding-left: 20px;
+  }
+
+  .audit-pairs {
+    display: grid;
+    gap: 8px;
+  }
+
+  .audit-pair {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid #e5e2dd;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .audit-ratio {
+    color: #50405e;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .audit-threshold {
+    margin-top: 10px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: #64616a;
+  }
+
+  @media (--compact) {
+    .audit-card {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .audit-contrast {
+      border-left: none;
+      border-top: 1px solid #e5e2dd;
+      padding-left: 0;
+      padding-top: 12px;
+    }
+
+    .audit-pairs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  @media (--mobile) {
+    .audit-card {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px;
+      gap: 16px;
+    }
+
+    .audit-tables {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .audit-contrast {
+      border-left: none;
+      border-top: 1px solid #e5e2dd;
+      padding-left: 0;
+      padding-top: 12px;
+    }
+
+    .audit-pairs {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+  }
+
+  /* END-ACCESSIBILITY-VALIDATION */
+
+
+  /* AUDIT-BACKGROUND-REFINEMENT */
+
+  .audit-card {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    align-items: stretch;
+  }
+
+  .audit-results {
+    padding-top: 2px;
+  }
+
+  .audit-contrast {
+    background: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+
+  .audit-pair {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .audit-pair-name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .audit-swatches {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 3px;
+  }
+
+  .audit-swatches > span {
+    display: block;
+    width: 15px;
+    height: 15px;
+    border: 1px solid rgba(41,37,45,.1);
+    border-radius: 2px;
+    box-sizing: border-box;
+  }
+
+  @media (--compact) {
+    .audit-card {
+      padding: 0;
+      gap: 16px;
+    }
+
+    .audit-contrast {
+      border: none;
+      padding: 14px;
+    }
+  }
+
+  @media (--mobile) {
+    .audit-card {
+      padding: 0;
+      gap: 16px;
+    }
+
+    .audit-contrast {
+      border: none;
+      padding: 12px;
+    }
+  }
+
+  /* END-AUDIT-BACKGROUND-REFINEMENT */
+
+
+  /* AUDIT-FINAL-SURFACE */
+
+  .audit-card {
+    background: transparent;
+    padding: 0;
+    align-items: start;
+  }
+
+  .audit-results {
+    padding: 0;
+  }
+
+  .audit-contrast {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .audit-threshold {
+    margin-top: 8px;
+  }
+
+  @media (--compact) {
+    .audit-card {
+      gap: 20px;
+    }
+
+    .audit-contrast {
+      padding: 0;
+    }
+  }
+
+  @media (--mobile) {
+    .audit-card {
+      gap: 20px;
+    }
+
+    .audit-contrast {
+      padding: 0;
+    }
+  }
+
+  /* END-AUDIT-FINAL-SURFACE */
+
+</style>

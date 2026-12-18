@@ -1,0 +1,202 @@
+---
+import CaseSection from './CaseSection.astro';
+import DefiningProblem from './DefiningProblem.astro';
+import DesignPrototyping from './DesignPrototyping.astro';
+import TestingRefinement from './TestingRefinement.astro';
+import VisualDesign from './VisualDesign.astro';
+import OutcomesContributions from './OutcomesContributions.astro';
+import ReflectionNextSteps from './ReflectionNextSteps.astro';
+import ResearchFinding from './ResearchFinding.astro';
+
+const findings = [
+  {
+    title: "Information missing before booking",
+    description: "Open times, prices and inclusions often required a call, email or sign-up.",
+    count: 4,
+    highlighted: true
+  },
+  {
+    title: "Manual appointment tracking",
+    description: "People maintained their own calendars across different providers.",
+    count: 4
+  },
+  {
+    title: "Difficulty changing bookings",
+    description: "Rescheduling or cancelling often required repeated communication.",
+    count: 4
+  },
+  {
+    title: "Relatively straightforward check-in",
+    description: "Routine check-in was less problematic than initially expected.",
+    count: 3
+  }
+];
+---
+
+<div class="denslot-case-study">
+  <CaseSection number="01" title="Research & Discovery">
+
+    <div class="research-intro">
+      <div class="research-narrative">
+        <h4>Exploratory research</h4>
+        <p>
+          We began by exploring appointment management across
+          different services, rather than starting with healthcare.
+          Comparing existing solutions and interviewing users helped
+          us identify where the booking experience breaks down.
+        </p>
+      </div>
+
+      <div class="research-approach">
+        <p class="eyebrow">Research approach</p>
+
+        <div class="method">
+          <h5>12 existing solutions</h5>
+          <p>I reviewed four: email, Apple Calendar, OpenTable and Apple Support.</p>
+        </div>
+
+        <div class="method">
+          <h5>6 semi-structured interviews</h5>
+          <p>I conducted two; the team synthesized the findings.</p>
+        </div>
+      </div>
+    </div>
+
+    <figure class="research-findings">
+      <div class="findings-grid">
+        {findings.map(finding => (
+          <ResearchFinding {...finding} />
+        ))}
+      </div>
+
+      <figcaption>
+        Fig. 02 · Four findings from six exploratory interviews.
+        Counts describe this small qualitative sample.
+      </figcaption>
+    </figure>
+
+    <p class="research-conclusion">
+      Check-in was initially a potential design opportunity,
+      but interviews shifted our focus toward missing information
+      before booking and the challenges of managing appointments
+      afterward.
+    </p>
+
+  </CaseSection>
+
+  <DefiningProblem />
+
+  <DesignPrototyping />
+
+  <TestingRefinement />
+
+  <VisualDesign />
+  <OutcomesContributions />
+  <ReflectionNextSteps />
+</div>
+
+<style>
+  .denslot-case-study {
+    font-family: var(--font-primary);
+    font-weight: var(--weight-light);
+    width: 100%;
+  }
+
+  .research-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.59fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  h4 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    line-height: 1.22;
+    font-weight: 300;
+    color: #50405e;
+  }
+
+  .research-narrative p,
+  .research-conclusion {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    font-weight: 300;
+    color: #29252d;
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #50405e;
+  }
+
+  .method + .method {
+    margin-top: 16px;
+  }
+
+  .method h5 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.48;
+  }
+
+  .method p {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: #64616a;
+  }
+
+  .research-findings {
+    margin: 0;
+  }
+
+  .findings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #64616a;
+  }
+
+  @media (--mobile) {
+    .research-intro,
+    .findings-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .research-intro {
+      gap: 20px;
+    }
+
+    h4 {
+      font-size: 15px;
+    }
+  }
+
+  /* FINAL-TYPOGRAPHY-HIERARCHY */
+
+  .denslot-case-study :global(.section-header h3) {
+    font-size: 19px;
+  }
+
+  .denslot-case-study :global(.outcome-item h5),
+  .denslot-case-study :global(.reflection-item h4) {
+    font-size: 13px;
+  }
+
+  /* END-FINAL-TYPOGRAPHY-HIERARCHY */
+
+</style>
