@@ -21,7 +21,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <BaseLayout title={`${data.title} — Yunqi Liu`}>
 <div class="project-page"
-  style={{ '--marker-color': (data as typeof data & { markerColor?: string }).markerColor || '#C9D5DB' }}
+  style={{ '--marker-color': (data as typeof data & { markerColor?: string; detailMarkerColor?: string }).detailMarkerColor || (data as typeof data & { markerColor?: string }).markerColor || '#C9D5DB' }}
 >
   
 
